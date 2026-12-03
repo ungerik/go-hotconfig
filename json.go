@@ -1,9 +1,9 @@
-package dynconfig
+package hotconfig
 
 import (
 	"context"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // LoadJSON returns a function that loads JSON configuration from a file.
@@ -21,9 +21,9 @@ import (
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
+//	    hotconfig.LoadJSON[Config],
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -35,9 +35,9 @@ import (
 //
 // Example with MustLoadAndWatch:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[*Config],
+//	    hotconfig.LoadJSON[*Config],
 //	    nil, nil, nil,
 //	)
 func LoadJSON[T any](file fs.File) (config T, err error) {
@@ -65,10 +65,10 @@ func LoadJSON[T any](file fs.File) (config T, err error) {
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
-//	    dynconfig.SaveJSON[Config],
+//	    hotconfig.LoadJSON[Config],
+//	    hotconfig.SaveJSON[Config],
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(cfg Config) (Config, error) {

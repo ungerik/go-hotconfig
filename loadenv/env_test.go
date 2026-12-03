@@ -3,12 +3,12 @@ package loadenv
 import "testing"
 
 func TestParseEnv_BasicPointerToStruct(t *testing.T) {
-	t.Setenv("DYNCONFIG_TEST_PE_HOST", "example.com")
-	t.Setenv("DYNCONFIG_TEST_PE_PORT", "9090")
+	t.Setenv("HOTCONFIG_TEST_PE_HOST", "example.com")
+	t.Setenv("HOTCONFIG_TEST_PE_PORT", "9090")
 
 	type config struct {
-		Host string `env:"DYNCONFIG_TEST_PE_HOST"`
-		Port int    `env:"DYNCONFIG_TEST_PE_PORT"`
+		Host string `env:"HOTCONFIG_TEST_PE_HOST"`
+		Port int    `env:"HOTCONFIG_TEST_PE_PORT"`
 	}
 	cfg := &config{}
 	if err := ParseEnv(cfg); err != nil {
@@ -24,10 +24,10 @@ func TestParseEnv_BasicPointerToStruct(t *testing.T) {
 // where config is already a *T, so ParseEnv receives a **T. It must dereference
 // one level so env.Parse gets the *T it requires.
 func TestParseEnv_PointerToPointer(t *testing.T) {
-	t.Setenv("DYNCONFIG_TEST_PE2_PORT", "1234")
+	t.Setenv("HOTCONFIG_TEST_PE2_PORT", "1234")
 
 	type config struct {
-		Port int `env:"DYNCONFIG_TEST_PE2_PORT"`
+		Port int `env:"HOTCONFIG_TEST_PE2_PORT"`
 	}
 	cfg := &config{}
 	pp := &cfg // **config
@@ -42,7 +42,7 @@ func TestParseEnv_PointerToPointer(t *testing.T) {
 func TestParseEnv_DefaultValue(t *testing.T) {
 	// The env var is intentionally never set, so the envDefault must apply.
 	type config struct {
-		Port int `env:"DYNCONFIG_TEST_PE_UNSET_PORT" envDefault:"8080"`
+		Port int `env:"HOTCONFIG_TEST_PE_UNSET_PORT" envDefault:"8080"`
 	}
 	cfg := &config{}
 	if err := ParseEnv(cfg); err != nil {
@@ -55,7 +55,7 @@ func TestParseEnv_DefaultValue(t *testing.T) {
 
 func TestParseEnv_RequiredMissing(t *testing.T) {
 	type config struct {
-		Key string `env:"DYNCONFIG_TEST_PE_MISSING_REQUIRED,required"`
+		Key string `env:"HOTCONFIG_TEST_PE_MISSING_REQUIRED,required"`
 	}
 	cfg := &config{}
 	if err := ParseEnv(cfg); err == nil {
@@ -64,10 +64,10 @@ func TestParseEnv_RequiredMissing(t *testing.T) {
 }
 
 func TestParseEnv_ParseError(t *testing.T) {
-	t.Setenv("DYNCONFIG_TEST_PE_BADINT", "not-a-number")
+	t.Setenv("HOTCONFIG_TEST_PE_BADINT", "not-a-number")
 
 	type config struct {
-		Port int `env:"DYNCONFIG_TEST_PE_BADINT"`
+		Port int `env:"HOTCONFIG_TEST_PE_BADINT"`
 	}
 	cfg := &config{}
 	if err := ParseEnv(cfg); err == nil {

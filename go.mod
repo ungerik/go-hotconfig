@@ -1,10 +1,10 @@
-module github.com/ungerik/go-dynconfig
+module unger.software/go-hotconfig
 
 go 1.26.0
 
 require (
-	github.com/ungerik/go-fs v1.0.0-rc.1
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.50.0
+	unger.software/go-fs v1.0.0-rc.9
 )
 
 require (

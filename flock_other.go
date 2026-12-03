@@ -1,6 +1,6 @@
 //go:build !unix
 
-package dynconfig
+package hotconfig
 
 import "os"
 

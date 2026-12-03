@@ -8,6 +8,26 @@ and this project adheres to [Go module versioning](https://go.dev/doc/modules/ve
 
 ## [Unreleased]
 
+## [v1.1.0-rc.3] - 2026-12-03
+
+### Changed
+
+- Renamed to go-hotconfig: the module path is `unger.software/go-hotconfig`
+  (and `unger.software/go-hotconfig/loadenv`), the package `hotconfig`. The
+  code stays in the GitHub repository, renamed from go-dynconfig to
+  go-hotconfig; unger.software answers the go command's import path lookup
+  with it. Versions up to v1.1.0-rc.2 remain `github.com/ungerik/go-dynconfig`.
+- Requires `unger.software/go-fs` v1.0.0-rc.9, go-fs under its new path,
+  instead of `github.com/ungerik/go-fs` v1.0.0-rc.1.
+
+### Upgrading
+
+- Replace `github.com/ungerik/go-dynconfig` with `unger.software/go-hotconfig`
+  in every import and `go.mod`, and the package name `dynconfig.` with
+  `hotconfig.`, then `go get unger.software/go-hotconfig@v1.1.0-rc.3`. Until
+  v1.1.0, `go get` needs the version: without one it picks v1.0.0, a
+  version of the old path.
+
 ## [v1.1.0-rc.2] - 2026-11-23
 
 ### Added

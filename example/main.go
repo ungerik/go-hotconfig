@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"github.com/ungerik/go-dynconfig"
-	"github.com/ungerik/go-dynconfig/loadenv"
+	"unger.software/go-hotconfig"
+	"unger.software/go-hotconfig/loadenv"
 )
 
 type Config struct {
@@ -16,7 +16,7 @@ type Config struct {
 // Load config of type *Config from "config.json" and watch for changes.
 // config.Get() will return the latest configuration of type *Config
 // independent of any errors during loading.
-var config = dynconfig.MustLoadAndWatch(
+var config = hotconfig.MustLoadAndWatch(
 	"config.json",
 	loadenv.LoadEnvJSON[*Config],
 	nil, // save: nil means Set is not used
@@ -27,9 +27,9 @@ var config = dynconfig.MustLoadAndWatch(
 
 // Use the callbacks to log what's happening
 // and return a default configuration in case of an error.
-var emailBlackist = dynconfig.MustLoadAndWatch(
+var emailBlackist = hotconfig.MustLoadAndWatch(
 	"email-blacklist.txt",
-	dynconfig.LoadStringLineSetTrimSpace,
+	hotconfig.LoadStringLineSetTrimSpace,
 	nil, // save: nil means Set is not used
 	// onLoad
 	func(loaded map[string]struct{}) map[string]struct{} {
