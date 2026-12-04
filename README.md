@@ -1,7 +1,7 @@
 # go-hotconfig
 
 > [!IMPORTANT]
-> **New name and import path: `unger.software/go-hotconfig`** since v1.1.0-rc.3,
+> **New name and import path: `unger.software/go-hotconfig`** since v1.1.0,
 > with the package `hotconfig`. Versions up to v1.1.0-rc.2 are `github.com/ungerik/go-dynconfig`,
 > package `dynconfig`. The code stays in this GitHub repository, renamed from go-dynconfig;
 > replace the old path in your imports and `go.mod`, and `dynconfig.` with `hotconfig.`.
@@ -24,11 +24,8 @@ Dynamic configuration loading with automatic file watching and reloading. Perfec
 ## Installation
 
 ```bash
-go get unger.software/go-hotconfig@v1.1.0-rc.3
+go get unger.software/go-hotconfig
 ```
-
-Until v1.1.0 is tagged, give the version: `go get` without one picks v1.0.0,
-the highest release tag, which is a version of the old path and fails.
 
 ## Quick Start
 

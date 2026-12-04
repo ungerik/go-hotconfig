@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/caarlos0/env/v7 v7.1.0
-	unger.software/go-fs v1.0.0-rc.9
+	unger.software/go-fs v1.0.0
 )
 
 require (
