@@ -1,4 +1,4 @@
-// Package dynconfig provides dynamic configuration loading with automatic file watching
+// Package hotconfig provides dynamic configuration loading with automatic file watching
 // and hot reload capabilities.
 //
 // The package offers type-safe configuration loading from various file formats (JSON, XML, text)
@@ -24,7 +24,7 @@
 //	    Port int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadJSON[Config]("config.json")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -34,7 +34,7 @@
 //
 // Load configuration with environment variable merging:
 //
-//	loader, err := dynconfig.LoadEnvJSON[Config]("config.json", "APP")
+//	loader, err := hotconfig.LoadEnvJSON[Config]("config.json", "APP")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -45,7 +45,7 @@
 //
 // Use callbacks for custom behavior during the configuration lifecycle:
 //
-//	loader, err := dynconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadJSON[Config](
 //	    "config.json",
 //	    func(cfg Config) Config {
 //	        // Called after successful load - transform config
@@ -67,14 +67,14 @@
 //
 // 1. No recovery (fail on error):
 //
-//	loader, err := dynconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadJSON[Config]("config.json")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
 //
 // 2. Fallback configuration:
 //
-//	loader, err := dynconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadJSON[Config](
 //	    "config.json",
 //	    nil,
 //	    func(err error) Config {
@@ -84,10 +84,10 @@
 //
 // 3. Panic on error:
 //
-//	loader := dynconfig.MustLoadAndWatch(...)
+//	loader := hotconfig.MustLoadAndWatch(...)
 //
 // See the individual functions for more details and examples.
-package dynconfig
+package hotconfig
 
 import (
 	"errors"
@@ -96,7 +96,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // Loader watches a file for changes and loads a configuration of type T from it
@@ -118,7 +118,7 @@ import (
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadJSON[AppConfig]("config.json")
+//	loader, err := hotconfig.LoadJSON[AppConfig]("config.json")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -161,7 +161,7 @@ type Loader[T any] struct {
 //
 // Example:
 //
-//	loader := dynconfig.NewLoader(
+//	loader := hotconfig.NewLoader(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
@@ -250,7 +250,7 @@ func absLocalFile(file fs.File) fs.File {
 //	    Port int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
@@ -278,7 +278,7 @@ func absLocalFile(file fs.File) fs.File {
 //
 // Example with minimal error handling:
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
@@ -334,7 +334,7 @@ func LoadAndWatch[T any](
 //	}
 //
 //	// Panic if config.json cannot be loaded initially
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
@@ -376,7 +376,7 @@ func MustLoadAndWatch[T any](
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
 //	fmt.Println("Watching:", loader.File())
 func (l *Loader[T]) File() fs.File {
 	if l == nil {
@@ -396,7 +396,7 @@ func (l *Loader[T]) File() fs.File {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
 //	if loader.Loaded() {
 //	    config := loader.Get() // Won't trigger a reload
 //	}
@@ -423,7 +423,7 @@ func (l *Loader[T]) Loaded() bool {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
 //
 //	// Manually invalidate to force reload
 //	loader.Invalidate()
@@ -463,7 +463,7 @@ func (l *Loader[T]) Invalidate() {
 //
 // Example:
 //
-//	loader := dynconfig.NewLoader(...)
+//	loader := hotconfig.NewLoader(...)
 //	if err := loader.Watch(); err != nil {
 //	    log.Fatal(err)
 //	}
@@ -507,7 +507,7 @@ func (l *Loader[T]) Watch() error {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
 //	// Automatically watching from LoadJSON
 //
 //	// Stop watching when done
@@ -547,7 +547,7 @@ func (l *Loader[T]) Unwatch() error {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
 //
 //	// Load or get cached config
 //	config, err := loader.Load()
@@ -599,7 +599,7 @@ func (l *Loader[T]) Load() (T, error) {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config](
+//	loader, _ := hotconfig.LoadJSON[Config](
 //	    "config.json",
 //	    nil,
 //	    func(err error) Config {
@@ -715,10 +715,10 @@ func (l *Loader[T]) Get() T {
 //	    Value int `json:"value"`
 //	}
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "counter.json",
-//	    dynconfig.LoadJSON[Counter],
-//	    dynconfig.SaveJSON[Counter],
+//	    hotconfig.LoadJSON[Counter],
+//	    hotconfig.SaveJSON[Counter],
 //	    nil, nil, nil,
 //	)
 //
@@ -803,10 +803,10 @@ func (l *Loader[T]) Mutate(reload bool, mutate func(config T) (T, error)) (err e
 //
 // Example writing a whole configuration value:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
-//	    dynconfig.SaveJSONIndent[Config]("  "),
+//	    hotconfig.LoadJSON[Config],
+//	    hotconfig.SaveJSONIndent[Config]("  "),
 //	    nil, nil, nil,
 //	)
 //

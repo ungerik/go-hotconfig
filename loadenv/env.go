@@ -2,14 +2,14 @@
 // variables on top of a parsed file, plus the configurable ParseEnv function
 // they use.
 //
-// It is split into its own module so that the core github.com/ungerik/go-dynconfig
+// It is split into its own module so that the core unger.software/go-hotconfig
 // module does not depend on github.com/caarlos0/env/v7. Import this package only
 // when you need environment-variable overrides.
 //
 // The loaders returned here satisfy the load function signature expected by
-// dynconfig.LoadAndWatch / MustLoadAndWatch:
+// hotconfig.LoadAndWatch / MustLoadAndWatch:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[*Config],
 //	    nil, nil, nil, nil,

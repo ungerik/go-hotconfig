@@ -1,4 +1,4 @@
-package dynconfig
+package hotconfig
 
 import (
 	"testing"

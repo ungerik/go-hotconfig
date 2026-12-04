@@ -1,9 +1,9 @@
-package dynconfig
+package hotconfig
 
 import (
 	"testing"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // newMemFS creates and registers an in-memory file system holding files. The

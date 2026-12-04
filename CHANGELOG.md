@@ -8,6 +8,41 @@ and this project adheres to [Go module versioning](https://go.dev/doc/modules/ve
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-04
+
+The first release under the new name and import path, and the first stable
+release after v1.0.0. It contains the changes of v1.1.0-beta.1, v1.1.0-rc.1 and
+v1.1.0-rc.2 below; the changes listed here are new since v1.1.0-rc.2.
+
+### Changed
+
+- Renamed to go-hotconfig: the module path is `unger.software/go-hotconfig`
+  (and `unger.software/go-hotconfig/loadenv`), the package `hotconfig`. The
+  code stays in the GitHub repository, renamed from go-dynconfig to
+  go-hotconfig; unger.software answers the go command's import path lookup
+  with it. Versions up to v1.1.0-rc.2 remain `github.com/ungerik/go-dynconfig`.
+- Requires `unger.software/go-fs` v1.0.0, the first stable release of go-fs
+  under its new path, instead of `github.com/ungerik/go-fs` v1.0.0-rc.1.
+
+### Upgrading from v1.0.0
+
+- Replace `github.com/ungerik/go-dynconfig` with `unger.software/go-hotconfig`
+  in every import and `go.mod`, and the package name `dynconfig.` with
+  `hotconfig.`, then `go get unger.software/go-hotconfig@v1.1.0` (and
+  `unger.software/go-hotconfig/loadenv@v1.1.0` if you use it).
+- Go 1.26 or newer is required.
+- `SaveJSON[T]` and `SaveXML[T]` are save functions themselves, not factories:
+  pass them to `NewLoader` without calling them. They write compact output; use
+  `SaveJSONIndent[T](indent)` or `SaveXMLIndent[T](indent)` for indented
+  output. An empty indent puts every element on its own line without
+  indentation.
+- Code that calls go-fs directly imports `unger.software/go-fs` and follows
+  the go-fs v1.0.0 API (for example `File.URI` instead of `File.URL`); see the
+  go-fs CHANGELOG. File URIs follow RFC 8089, so a relative URI like
+  `file://conf/app.json` names the host `conf`; use a plain path instead.
+- `NewLoader` resolves a relative local path to an absolute path when the
+  `Loader` is created, so `Loader.File` returns the absolute path.
+
 ## [v1.1.0-rc.2] - 2026-11-23
 
 ### Added

@@ -1,9 +1,15 @@
-# go-dynconfig
+# go-hotconfig
+
+> [!IMPORTANT]
+> **New name and import path: `unger.software/go-hotconfig`** since v1.1.0,
+> with the package `hotconfig`. Versions up to v1.1.0-rc.2 are `github.com/ungerik/go-dynconfig`,
+> package `dynconfig`. The code stays in this GitHub repository, renamed from go-dynconfig;
+> replace the old path in your imports and `go.mod`, and `dynconfig.` with `hotconfig.`.
 
 Dynamic configuration loading with automatic file watching and reloading. Perfect for applications that need to update configuration without restart.
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/ungerik/go-dynconfig.svg)](https://pkg.go.dev/github.com/ungerik/go-dynconfig)
-[![Go Report Card](https://goreportcard.com/badge/github.com/ungerik/go-dynconfig)](https://goreportcard.com/report/github.com/ungerik/go-dynconfig)
+[![Go Reference](https://pkg.go.dev/badge/unger.software/go-hotconfig.svg)](https://pkg.go.dev/unger.software/go-hotconfig)
+[![Go Report Card](https://goreportcard.com/badge/unger.software/go-hotconfig)](https://goreportcard.com/report/unger.software/go-hotconfig)
 
 ## Features
 
@@ -13,12 +19,12 @@ Dynamic configuration loading with automatic file watching and reloading. Perfec
 - **Environment Variables**: Merge environment variables with file-based config (via the `loadenv` submodule)
 - **Error Recovery**: Configurable error handling with fallback values
 - **Thread-Safe**: All operations are safe for concurrent use
-- **Minimal Dependencies**: The core module only needs `ungerik/go-fs` and `golang.org/x/sys`; environment-variable support is isolated in the `github.com/ungerik/go-dynconfig/loadenv` submodule, which additionally uses `caarlos0/env/v7`
+- **Minimal Dependencies**: The core module only needs `unger.software/go-fs` and `golang.org/x/sys`; environment-variable support is isolated in the `unger.software/go-hotconfig/loadenv` submodule, which additionally uses `caarlos0/env/v7`
 
 ## Installation
 
 ```bash
-go get github.com/ungerik/go-dynconfig
+go get unger.software/go-hotconfig
 ```
 
 ## Quick Start
@@ -30,7 +36,7 @@ package main
 
 import (
     "log"
-    "github.com/ungerik/go-dynconfig"
+    "unger.software/go-hotconfig"
 )
 
 type Config struct {
@@ -41,9 +47,9 @@ type Config struct {
 
 func main() {
     // Load and watch config.json
-    config := dynconfig.MustLoadAndWatch(
+    config := hotconfig.MustLoadAndWatch(
         "config.json",
-        dynconfig.LoadJSON[*Config],
+        hotconfig.LoadJSON[*Config],
         nil, // save (write-back function used by Set)
         nil, // onLoad callback
         nil, // onError (nil = panic on error)
@@ -63,9 +69,9 @@ func main() {
 
 ```go
 // Load email blacklist from text file
-var emailBlacklist = dynconfig.MustLoadAndWatch(
+var emailBlacklist = hotconfig.MustLoadAndWatch(
     "email-blacklist.txt",
-    dynconfig.LoadStringLineSetTrimSpace,
+    hotconfig.LoadStringLineSetTrimSpace,
     nil, // save (write-back function used by Set)
     // onLoad: log successful loads
     func(loaded map[string]struct{}) map[string]struct{} {
@@ -145,9 +151,9 @@ type AppConfig struct {
     Features  []string `json:"features"`
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*AppConfig],
+    hotconfig.LoadJSON[*AppConfig],
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -174,10 +180,10 @@ type Config struct {
 }
 
 // Environment-variable overrides live in the separate loadenv submodule:
-//   import "github.com/ungerik/go-dynconfig/loadenv"
+//   import "unger.software/go-hotconfig/loadenv"
 //
 // loadenv.LoadEnvJSON first loads JSON, then overrides with env vars
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
     loadenv.LoadEnvJSON[*Config],
     nil, // save (write-back function used by Set)
@@ -211,9 +217,9 @@ type ServerConfig struct {
     Port    int      `xml:"port"`
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.xml",
-    dynconfig.LoadXML[*ServerConfig],
+    hotconfig.LoadXML[*ServerConfig],
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -232,8 +238,8 @@ Example `config.xml`:
 
 ```go
 // loadenv.LoadEnvXML lives in the separate loadenv submodule:
-//   import "github.com/ungerik/go-dynconfig/loadenv"
-config := dynconfig.MustLoadAndWatch(
+//   import "unger.software/go-hotconfig/loadenv"
+config := hotconfig.MustLoadAndWatch(
     "config.xml",
     loadenv.LoadEnvXML[*ServerConfig], // Merges env vars
     nil, // save (write-back function used by Set)
@@ -251,9 +257,9 @@ or UTF-32 marked by their BOM, are not detected or decoded.
 
 ```go
 // Load entire file as a string
-version := dynconfig.MustLoadAndWatch(
+version := hotconfig.MustLoadAndWatch(
     "VERSION",
-    dynconfig.LoadStringTrimSpace,
+    hotconfig.LoadStringTrimSpace,
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -265,9 +271,9 @@ fmt.Println("Version:", version.Get()) // Version: 1.2.3
 
 ```go
 // Load file as slice of lines
-allowedIPs := dynconfig.MustLoadAndWatch(
+allowedIPs := hotconfig.MustLoadAndWatch(
     "allowed-ips.txt",
-    dynconfig.LoadStringLinesTrimSpace,
+    hotconfig.LoadStringLinesTrimSpace,
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -288,9 +294,9 @@ Example `allowed-ips.txt`:
 
 ```go
 // Load file as set (map[string]struct{})
-bannedWords := dynconfig.MustLoadAndWatch(
+bannedWords := hotconfig.MustLoadAndWatch(
     "banned-words.txt",
-    dynconfig.LoadStringLineSetTrimSpace,
+    hotconfig.LoadStringLineSetTrimSpace,
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -309,9 +315,9 @@ Use type constraints for custom string types:
 type Email string
 type EmailSet map[Email]struct{}
 
-emailBlacklist := dynconfig.MustLoadAndWatch(
+emailBlacklist := hotconfig.MustLoadAndWatch(
     "blacklist.txt",
-    dynconfig.LoadStringLineSetTrimSpaceT[Email],
+    hotconfig.LoadStringLineSetTrimSpaceT[Email],
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -335,9 +341,9 @@ byte order mark at the start of the file, so it can not hide a comment on the
 first line:
 
 ```go
-allowedHosts := dynconfig.MustLoadAndWatch(
+allowedHosts := hotconfig.MustLoadAndWatch(
     "allowed-hosts.txt",
-    dynconfig.LoadStringLineSetFormat(dynconfig.LineFormat{
+    hotconfig.LoadStringLineSetFormat(hotconfig.LineFormat{
         TrimSpace:      true,
         CommentMarkers: []string{"#", "//"},
     }),
@@ -394,7 +400,7 @@ type Config struct {
 Override the default parser:
 
 ```go
-import "github.com/ungerik/go-dynconfig/loadenv"
+import "unger.software/go-hotconfig/loadenv"
 
 func init() {
     // Use custom environment parser
@@ -412,9 +418,9 @@ func init() {
 Transform or validate loaded configuration:
 
 ```go
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     // onLoad: validate and transform
     func(loaded *Config) *Config {
         // Validate
@@ -442,9 +448,9 @@ defaultConfig := &Config{
     Port: 8080,
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil,
     // onError: log and return default
     func(err error) *Config {
@@ -460,9 +466,9 @@ config := dynconfig.MustLoadAndWatch(
 React to configuration changes:
 
 ```go
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil, nil,
     // onInvalidate: notify that config will be reloaded
     func() {
@@ -477,9 +483,9 @@ config := dynconfig.MustLoadAndWatch(
 ### With Error Recovery
 
 ```go
-config, err := dynconfig.LoadAndWatch(
+config, err := hotconfig.LoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil,
     // onError provides fallback
     func(err error) *Config {
@@ -493,9 +499,9 @@ config, err := dynconfig.LoadAndWatch(
 ### Without Error Recovery
 
 ```go
-config, err := dynconfig.LoadAndWatch(
+config, err := hotconfig.LoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil,
     nil, // No onError = return error
     nil,
@@ -509,9 +515,9 @@ if err != nil {
 
 ```go
 // MustLoadAndWatch panics on error
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -537,7 +543,7 @@ func loadCustomFormat(file fs.File) (*Config, error) {
     return config, nil
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.custom",
     loadCustomFormat,
     nil, // save (write-back function used by Set)
@@ -551,9 +557,9 @@ Fine-grained control over loading and watching:
 
 ```go
 // Create without loading
-loader := dynconfig.NewLoader(
+loader := hotconfig.NewLoader(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil, // save (write-back function used by Set)
     nil, nil, nil,
 )
@@ -624,10 +630,10 @@ type Counter struct {
     Value int `json:"value"`
 }
 
-loader := dynconfig.MustLoadAndWatch(
+loader := hotconfig.MustLoadAndWatch(
     "counter.json",
-    dynconfig.LoadJSON[Counter],
-    dynconfig.SaveJSON[Counter],
+    hotconfig.LoadJSON[Counter],
+    hotconfig.SaveJSON[Counter],
     nil, nil, nil,
 )
 
@@ -662,9 +668,9 @@ callback.
 Any format works by supplying a custom save function to the constructor:
 
 ```go
-loader := dynconfig.MustLoadAndWatch(
+loader := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[Config],
+    hotconfig.LoadJSON[Config],
     func(f fs.File, c Config) error {
         return f.WriteJSON(context.Background(), c)
     },
@@ -679,10 +685,10 @@ a line-separated text file. `LoadStringLineSet` / `SaveStringLineSet` map the fi
 to a `map[string]struct{}`, so a mutation is just adding and removing keys:
 
 ```go
-loader := dynconfig.NewLoader(
+loader := hotconfig.NewLoader(
     "allowlist.txt",
-    dynconfig.LoadStringLineSet,
-    dynconfig.SaveStringLineSet(),
+    hotconfig.LoadStringLineSet,
+    hotconfig.SaveStringLineSet(),
     nil, nil, nil,
 )
 
@@ -776,13 +782,13 @@ type AppConfig struct {
 
 func loadComposedConfig(file fs.File) (*AppConfig, error) {
     // Load main config
-    mainConfig, err := dynconfig.LoadJSON[*AppConfig](file)
+    mainConfig, err := hotconfig.LoadJSON[*AppConfig](file)
     if err != nil {
         return nil, err
     }
 
     // Load database config from separate file
-    dbConfig, _ := dynconfig.LoadJSON[*DatabaseConfig]("database.json")
+    dbConfig, _ := hotconfig.LoadJSON[*DatabaseConfig]("database.json")
     if dbConfig != nil {
         mainConfig.Database = *dbConfig
     }
@@ -790,7 +796,7 @@ func loadComposedConfig(file fs.File) (*AppConfig, error) {
     return mainConfig, nil
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "app.json",
     loadComposedConfig,
     nil, // save (write-back function used by Set)
@@ -816,9 +822,9 @@ func (c *Config) Validate() error {
     return nil
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     // Validate in onLoad
     func(loaded *Config) *Config {
         if err := loaded.Validate(); err != nil {
@@ -841,9 +847,9 @@ type ConfigObserver interface {
 
 var observers []ConfigObserver
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     // Notify observers on load
     func(loaded *Config) *Config {
         for _, observer := range observers {
@@ -865,9 +871,9 @@ config := dynconfig.MustLoadAndWatch(
 
 ```go
 // ✅ Good: Log config changes
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     func(loaded *Config) *Config {
         log.Printf("Config loaded: %+v", loaded)
         return loaded
@@ -892,9 +898,9 @@ var defaultConfig = &Config{
     Timeout: 30 * time.Second,
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     nil,
     func(err error) *Config {
         return defaultConfig
@@ -907,9 +913,9 @@ config := dynconfig.MustLoadAndWatch(
 
 ```go
 // ✅ Good: Validate early
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
-    dynconfig.LoadJSON[*Config],
+    hotconfig.LoadJSON[*Config],
     func(loaded *Config) *Config {
         if err := validateConfig(loaded); err != nil {
             log.Fatalf("Invalid config: %v", err)
@@ -932,7 +938,7 @@ type Config struct {
     DBPass   string `env:"DB_PASSWORD,required"`
 }
 
-config := dynconfig.MustLoadAndWatch(
+config := hotconfig.MustLoadAndWatch(
     "config.json",
     loadenv.LoadEnvJSON[*Config], // Merges env vars (from the loadenv submodule)
     nil, // save (write-back function used by Set)
@@ -1000,11 +1006,11 @@ Every text loader has a `Save…` counterpart (e.g., `SaveString(file, s)`,
 ### Environment Variables (`loadenv` submodule)
 
 Environment-variable support lives in the separate module
-`github.com/ungerik/go-dynconfig/loadenv`, so the core module does not depend on
+`unger.software/go-hotconfig/loadenv`, so the core module does not depend on
 `caarlos0/env/v7`. Import it only when you need env overrides:
 
 ```go
-import "github.com/ungerik/go-dynconfig/loadenv"
+import "unger.software/go-hotconfig/loadenv"
 ```
 
 - `loadenv.LoadEnvJSON[T](file) (T, error)` - Load JSON and merge env vars

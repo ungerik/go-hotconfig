@@ -1,4 +1,4 @@
-package dynconfig
+package hotconfig
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // host is a custom string type used to exercise the generic ~string variants.

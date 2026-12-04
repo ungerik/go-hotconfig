@@ -3,12 +3,12 @@ package loadenv
 import (
 	"context"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // LoadEnvJSON loads JSON configuration with environment variable overrides.
 //
-// This is a loader function compatible with dynconfig.LoadAndWatch and
+// This is a loader function compatible with hotconfig.LoadAndWatch and
 // MustLoadAndWatch. It:
 //  1. Unmarshals the JSON file into a configuration struct of type T
 //  2. Overrides values with environment variables based on `env` struct tags
@@ -30,7 +30,7 @@ import (
 //	// config.json contains: {"database": "dev.db", "port": 3000, "debug": false}
 //	// Environment has: DB_NAME=prod.db, APP_PORT=8080
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[*Config],
 //	    nil, nil, nil, nil,
@@ -42,7 +42,7 @@ import (
 //
 // Example with error handling:
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[Config],
 //	    nil,
@@ -66,7 +66,7 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 
 // LoadEnvXML loads XML configuration with environment variable overrides.
 //
-// This is a loader function compatible with dynconfig.LoadAndWatch and
+// This is a loader function compatible with hotconfig.LoadAndWatch and
 // MustLoadAndWatch. It:
 //  1. Unmarshals the XML file into a configuration struct of type T
 //  2. Overrides values with environment variables based on `env` struct tags
@@ -89,7 +89,7 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 //	// config.xml contains: <config><database>dev.db</database><port>3000</port></config>
 //	// Environment has: DB_NAME=prod.db, APP_PORT=8080
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.xml",
 //	    loadenv.LoadEnvXML[*Config],
 //	    nil, nil, nil, nil,

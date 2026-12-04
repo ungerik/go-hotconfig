@@ -1,4 +1,4 @@
-package dynconfig
+package hotconfig
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 type counter struct {
@@ -517,7 +517,7 @@ func TestMutate_PreservesFileMode(t *testing.T) {
 // locking the final value equals N; a lost update would mean the lock failed to
 // exclude another process.
 func TestMutate_MultiProcess(t *testing.T) {
-	if path := os.Getenv("DYNCONFIG_MUTATE_WORKER"); path != "" {
+	if path := os.Getenv("HOTCONFIG_MUTATE_WORKER"); path != "" {
 		// Child process: increment once and exit before the parent body runs.
 		l := NewLoader(fs.File(path), LoadJSON[counter], SaveJSON[counter], nil, nil, nil)
 		if err := l.Mutate(false, func(c counter) (counter, error) { c.Value++; return c, nil }); err != nil {
@@ -541,7 +541,7 @@ func TestMutate_MultiProcess(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			cmd := exec.Command(os.Args[0], "-test.run=^TestMutate_MultiProcess$")
-			cmd.Env = append(os.Environ(), "DYNCONFIG_MUTATE_WORKER="+localPath)
+			cmd.Env = append(os.Environ(), "HOTCONFIG_MUTATE_WORKER="+localPath)
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Errorf("worker process failed: %v\n%s", err, out)
 			}
@@ -802,7 +802,7 @@ func TestSet_NonLocalFileSystem(t *testing.T) {
 // map[string]struct{}, loaded and saved with the package's LoadStringLineSet
 // and SaveStringLineSet (which writes the members sorted, one per line).
 func ExampleLoader_Mutate() {
-	dir, err := os.MkdirTemp("", "dynconfig-example")
+	dir, err := os.MkdirTemp("", "hotconfig-example")
 	if err != nil {
 		log.Fatal(err)
 	}

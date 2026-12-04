@@ -3,7 +3,7 @@ package loadenv
 import (
 	"testing"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // memFile creates an in-memory file system holding a single file with the given
