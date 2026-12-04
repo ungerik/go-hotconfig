@@ -30,6 +30,10 @@ v1.1.0-rc.2 below; the changes listed here are new since v1.1.0-rc.2.
   in every import and `go.mod`, and the package name `dynconfig.` with
   `hotconfig.`, then `go get unger.software/go-hotconfig@v1.1.0` (and
   `unger.software/go-hotconfig/loadenv@v1.1.0` if you use it).
+  v1.1.0-rc.2 is the last version of `github.com/ungerik/go-dynconfig`: the
+  old path redirects to this repository, so `go get -u` of the old path now
+  finds v1.1.0 and fails with "module declares its path as:
+  unger.software/go-hotconfig". Switching the import path is the fix.
 - Go 1.26 or newer is required.
 - `SaveJSON[T]` and `SaveXML[T]` are save functions themselves, not factories:
   pass them to `NewLoader` without calling them. They write compact output; use

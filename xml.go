@@ -25,6 +25,7 @@ import (
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.xml",
 //	    hotconfig.LoadXML[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {

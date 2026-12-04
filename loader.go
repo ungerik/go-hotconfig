@@ -24,7 +24,12 @@
 //	    Port int    `json:"port"`
 //	}
 //
-//	loader, err := hotconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadAndWatch(
+//	    "config.json",
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
+//	    nil, nil, nil,
+//	)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -32,21 +37,24 @@
 //	config := loader.Get() // Get current config
 //	fmt.Println(config.Host, config.Port)
 //
-// Load configuration with environment variable merging:
+// Load configuration with environment variable merging, using the load
+// function of the unger.software/go-hotconfig/loadenv submodule. Fields tagged
+// like `env:"APP_PORT"` are overridden by the environment:
 //
-//	loader, err := hotconfig.LoadEnvJSON[Config]("config.json", "APP")
-//	if err != nil {
-//	    log.Fatal(err)
-//	}
-//
-//	// Environment variables like APP_HOST and APP_PORT will override JSON values
+//	loader, err := hotconfig.LoadAndWatch(
+//	    "config.json",
+//	    loadenv.LoadEnvJSON[Config],
+//	    nil, nil, nil, nil,
+//	)
 //
 // # Callbacks
 //
 // Use callbacks for custom behavior during the configuration lifecycle:
 //
-//	loader, err := hotconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    func(cfg Config) Config {
 //	        // Called after successful load - transform config
 //	        cfg.Host = strings.ToLower(cfg.Host)
@@ -67,24 +75,27 @@
 //
 // 1. No recovery (fail on error):
 //
-//	loader, err := hotconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
 //
 // 2. Fallback configuration:
 //
-//	loader, err := hotconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
-//	    nil,
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save
+//	    nil, // onLoad
 //	    func(err error) Config {
 //	        return Config{Host: "localhost", Port: 8080}
 //	    },
+//	    nil, // onInvalidate
 //	)
 //
 // 3. Panic on error:
 //
-//	loader := hotconfig.MustLoadAndWatch(...)
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 // See the individual functions for more details and examples.
 package hotconfig
@@ -118,7 +129,7 @@ import (
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader, err := hotconfig.LoadJSON[AppConfig]("config.json")
+//	loader, err := hotconfig.LoadAndWatch("config.json", hotconfig.LoadJSON[AppConfig], nil, nil, nil, nil)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -376,7 +387,7 @@ func MustLoadAndWatch[T any](
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	fmt.Println("Watching:", loader.File())
 func (l *Loader[T]) File() fs.File {
 	if l == nil {
@@ -396,7 +407,7 @@ func (l *Loader[T]) File() fs.File {
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	if loader.Loaded() {
 //	    config := loader.Get() // Won't trigger a reload
 //	}
@@ -423,7 +434,7 @@ func (l *Loader[T]) Loaded() bool {
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 //	// Manually invalidate to force reload
 //	loader.Invalidate()
@@ -507,7 +518,7 @@ func (l *Loader[T]) Watch() error {
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	// Automatically watching from LoadJSON
 //
 //	// Stop watching when done
@@ -547,7 +558,7 @@ func (l *Loader[T]) Unwatch() error {
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 //	// Load or get cached config
 //	config, err := loader.Load()

@@ -5,6 +5,8 @@
 > with the package `hotconfig`. Versions up to v1.1.0-rc.2 are `github.com/ungerik/go-dynconfig`,
 > package `dynconfig`. The code stays in this GitHub repository, renamed from go-dynconfig;
 > replace the old path in your imports and `go.mod`, and `dynconfig.` with `hotconfig.`.
+> `go get -u` of the old path fails with "module declares its path as: unger.software/go-hotconfig"
+> since v1.1.0; switching the import path fixes it.
 
 Dynamic configuration loading with automatic file watching and reloading. Perfect for applications that need to update configuration without restart.
 
@@ -421,6 +423,7 @@ Transform or validate loaded configuration:
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     // onLoad: validate and transform
     func(loaded *Config) *Config {
         // Validate
@@ -451,6 +454,7 @@ defaultConfig := &Config{
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     nil,
     // onError: log and return default
     func(err error) *Config {
@@ -469,6 +473,7 @@ React to configuration changes:
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     nil, nil,
     // onInvalidate: notify that config will be reloaded
     func() {
@@ -486,6 +491,7 @@ config := hotconfig.MustLoadAndWatch(
 config, err := hotconfig.LoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     nil,
     // onError provides fallback
     func(err error) *Config {
@@ -502,6 +508,7 @@ config, err := hotconfig.LoadAndWatch(
 config, err := hotconfig.LoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     nil,
     nil, // No onError = return error
     nil,
@@ -825,6 +832,7 @@ func (c *Config) Validate() error {
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     // Validate in onLoad
     func(loaded *Config) *Config {
         if err := loaded.Validate(); err != nil {
@@ -850,6 +858,7 @@ var observers []ConfigObserver
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     // Notify observers on load
     func(loaded *Config) *Config {
         for _, observer := range observers {
@@ -874,6 +883,7 @@ config := hotconfig.MustLoadAndWatch(
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     func(loaded *Config) *Config {
         log.Printf("Config loaded: %+v", loaded)
         return loaded
@@ -901,6 +911,7 @@ var defaultConfig = &Config{
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     nil,
     func(err error) *Config {
         return defaultConfig
@@ -916,6 +927,7 @@ config := hotconfig.MustLoadAndWatch(
 config := hotconfig.MustLoadAndWatch(
     "config.json",
     hotconfig.LoadJSON[*Config],
+    nil, // save (write-back function used by Set)
     func(loaded *Config) *Config {
         if err := validateConfig(loaded); err != nil {
             log.Fatalf("Invalid config: %v", err)

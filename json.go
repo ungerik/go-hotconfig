@@ -24,6 +24,7 @@ import (
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -38,6 +39,7 @@ import (
 //	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[*Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 func LoadJSON[T any](file fs.File) (config T, err error) {

@@ -45,6 +45,7 @@ import (
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil,
 //	    func(err error) Config {
 //	        log.Printf("Config error: %v", err)
