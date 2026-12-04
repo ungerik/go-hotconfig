@@ -6,7 +6,8 @@
 > package `dynconfig`. The code stays in this GitHub repository, renamed from go-dynconfig;
 > replace the old path in your imports and `go.mod`, and `dynconfig.` with `hotconfig.`.
 > `go get -u` of the old path fails with "module declares its path as: unger.software/go-hotconfig"
-> since v1.1.0; switching the import path fixes it.
+> since v1.1.0; switching the import path fixes it. While a dependency still requires the old path,
+> `exclude github.com/ungerik/go-dynconfig v1.1.0` in your `go.mod` keeps `go get -u` working.
 
 Dynamic configuration loading with automatic file watching and reloading. Perfect for applications that need to update configuration without restart.
 

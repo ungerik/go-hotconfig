@@ -176,7 +176,7 @@ type Loader[T any] struct {
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        err := f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
 //	        return cfg, err
 //	    },
 //	    nil, // No save function
@@ -265,7 +265,8 @@ func absLocalFile(file fs.File) fs.File {
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, // No save function
 //	    func(cfg Config) Config {
@@ -293,7 +294,8 @@ func absLocalFile(file fs.File) fs.File {
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, nil, nil, nil, // No save or callbacks
 //	)
@@ -349,7 +351,8 @@ func LoadAndWatch[T any](
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, nil, nil, nil,
 //	)
@@ -519,7 +522,7 @@ func (l *Loader[T]) Watch() error {
 // Example:
 //
 //	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
-//	// Automatically watching from LoadJSON
+//	// Watching since MustLoadAndWatch
 //
 //	// Stop watching when done
 //	if err := loader.Unwatch(); err != nil {
@@ -610,9 +613,11 @@ func (l *Loader[T]) Load() (T, error) {
 //
 // Example:
 //
-//	loader, _ := hotconfig.LoadJSON[Config](
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    nil,
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save
+//	    nil, // onLoad
 //	    func(err error) Config {
 //	        return Config{Host: "localhost", Port: 8080}
 //	    },

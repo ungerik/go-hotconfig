@@ -6,10 +6,10 @@ import (
 	"unger.software/go-fs"
 )
 
-// LoadXML returns a function that loads XML configuration from a file.
+// LoadXML loads XML configuration from a file into a value of type T.
 //
-// This is a loader function compatible with LoadAndWatch and MustLoadAndWatch.
-// The returned function unmarshals the XML file into a configuration struct of type T.
+// It is a load function itself, not a factory: pass LoadXML[T] as the load
+// argument of NewLoader, LoadAndWatch or MustLoadAndWatch.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from XML
