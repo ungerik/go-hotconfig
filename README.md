@@ -3,11 +3,9 @@
 > [!IMPORTANT]
 > **New name and import path: `unger.software/go-hotconfig`** since v1.1.0,
 > with the package `hotconfig`. Versions up to v1.1.0-rc.2 are `github.com/ungerik/go-dynconfig`,
-> package `dynconfig`. The code stays in this GitHub repository, renamed from go-dynconfig;
-> replace the old path in your imports and `go.mod`, and `dynconfig.` with `hotconfig.`.
-> `go get -u` of the old path fails with "module declares its path as: unger.software/go-hotconfig"
-> since v1.1.0; switching the import path fixes it. While a dependency still requires the old path,
-> `exclude github.com/ungerik/go-dynconfig v1.1.0` in your `go.mod` keeps `go get -u` working.
+> package `dynconfig`, and stay in the [github.com/ungerik/go-dynconfig](https://github.com/ungerik/go-dynconfig)
+> repository, which gets no further releases. To upgrade, replace the old path in your imports and `go.mod`,
+> and `dynconfig.` with `hotconfig.`.
 
 Dynamic configuration loading with automatic file watching and reloading. Perfect for applications that need to update configuration without restart.
 
@@ -378,6 +376,23 @@ Known limitations:
 ## Environment Variables
 
 The `env` struct tag controls environment variable parsing:
+
+> [!WARNING]
+> **Saving writes environment overrides into the config file.**
+> `loadenv.LoadEnvJSON` and `loadenv.LoadEnvXML` return the file's values with the
+> environment variables already applied on top. With a save function (for example
+> `hotconfig.SaveJSON`), `Set` and `Mutate` write that merged value back, so every
+> field overridden by an environment variable is saved into the file with the
+> environment's value:
+>
+> - the file's own value for that field is overwritten and lost,
+> - the override no longer goes away when the environment variable is unset or changed,
+>   because the file now holds it,
+> - secrets passed in through the environment (passwords, API keys) are stored in plain
+>   text in the config file.
+>
+> Pass `nil` as the save function when loading with `loadenv`, or save with a separate
+> `Loader` whose load function reads only the file (`hotconfig.LoadJSON`/`LoadXML`).
 
 ```go
 type Config struct {
@@ -958,6 +973,12 @@ config := hotconfig.MustLoadAndWatch(
     nil, nil, nil,
 )
 ```
+
+> [!WARNING]
+> Keep the save function `nil` here. With a save function such as `hotconfig.SaveJSON`,
+> `Set` and `Mutate` would write the merged value, including `APIKey` and `DBPass` read
+> from the environment, into `config.json` in plain text (see
+> [Environment Variables](#environment-variables)).
 
 ## API Reference
 

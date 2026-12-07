@@ -16,6 +16,15 @@ import (
 // Environment variables are parsed using the `env` struct tag.
 // See ParseEnv for details on struct tag format and supported types.
 //
+// Warning: the returned value has the environment variables already applied,
+// and a Loader saves exactly that value. With a save function, Loader.Set and
+// Loader.Mutate write every environment override into the config file: the
+// file's own value for the field is lost, the override stays after the
+// environment variable is unset, and secrets passed through the environment are
+// stored in plain text. Pass nil as the save function when loading with this
+// function, or save through a separate Loader whose load function reads only the
+// file.
+//
 // Type Parameters:
 //   - T: The configuration type to unmarshal from JSON
 //
@@ -74,6 +83,15 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 //
 // Environment variables are parsed using the `env` struct tag.
 // See ParseEnv for details on struct tag format and supported types.
+//
+// Warning: the returned value has the environment variables already applied,
+// and a Loader saves exactly that value. With a save function, Loader.Set and
+// Loader.Mutate write every environment override into the config file: the
+// file's own value for the field is lost, the override stays after the
+// environment variable is unset, and secrets passed through the environment are
+// stored in plain text. Pass nil as the save function when loading with this
+// function, or save through a separate Loader whose load function reads only the
+// file.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from XML

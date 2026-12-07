@@ -723,6 +723,12 @@ func (l *Loader[T]) Get() T {
 //     overwrite rather than failing, protected only by the Loader's in-process
 //     mutex.
 //
+// Warning: the value saved is the configuration as the load function returned
+// it. If the load function merges in values from elsewhere, such as the
+// environment variable overrides of loadenv.LoadEnvJSON and LoadEnvXML, those
+// values are written into the file too, replacing the file's own values and
+// storing secrets from the environment in plain text.
+//
 // Safe to call on a nil Loader (returns an error). Thread-safe.
 //
 // Example atomically incrementing a counter stored as JSON, even across processes:
@@ -813,6 +819,12 @@ func (l *Loader[T]) Mutate(reload bool, mutate func(config T) (T, error)) (err e
 // Because Set does not read the file first, it can create a new file (the parent
 // directory must exist). Like Mutate, it does not apply the onLoad callback; the
 // value passed is written and cached as-is.
+//
+// Warning: the value saved is the whole configuration passed to Set, typically one
+// obtained from Get. If the load function merges in values from elsewhere, such as the
+// environment variable overrides of loadenv.LoadEnvJSON and LoadEnvXML, those
+// values are written into the file too, replacing the file's own values and
+// storing secrets from the environment in plain text.
 //
 // A save function must have been passed to the constructor. Safe to call on a nil
 // Loader (returns an error). Thread-safe.
