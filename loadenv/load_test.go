@@ -6,12 +6,12 @@ import (
 )
 
 type envJSONConfig struct {
-	Host string `json:"host" env:"DYNCONFIG_TEST_JSON_HOST"`
-	Port int    `json:"port" env:"DYNCONFIG_TEST_JSON_PORT"`
+	Host string `json:"host" env:"HOTCONFIG_TEST_JSON_HOST"`
+	Port int    `json:"port" env:"HOTCONFIG_TEST_JSON_PORT"`
 }
 
 func TestLoadEnvJSON_EnvOverridesJSON(t *testing.T) {
-	t.Setenv("DYNCONFIG_TEST_JSON_PORT", "9090")
+	t.Setenv("HOTCONFIG_TEST_JSON_PORT", "9090")
 	file := memFile(t, "config.json", `{"host":"from-json","port":8080}`)
 
 	cfg, err := LoadEnvJSON[envJSONConfig](file)
@@ -49,12 +49,12 @@ func TestLoadEnvJSON_Invalid(t *testing.T) {
 
 type envXMLConfig struct {
 	XMLName xml.Name `xml:"config"`
-	Host    string   `xml:"host" env:"DYNCONFIG_TEST_XML_HOST"`
-	Port    int      `xml:"port" env:"DYNCONFIG_TEST_XML_PORT"`
+	Host    string   `xml:"host" env:"HOTCONFIG_TEST_XML_HOST"`
+	Port    int      `xml:"port" env:"HOTCONFIG_TEST_XML_PORT"`
 }
 
 func TestLoadEnvXML_EnvOverridesXML(t *testing.T) {
-	t.Setenv("DYNCONFIG_TEST_XML_PORT", "9090")
+	t.Setenv("HOTCONFIG_TEST_XML_PORT", "9090")
 	file := memFile(t, "config.xml", `<config><host>from-xml</host><port>8080</port></config>`)
 
 	cfg, err := LoadEnvXML[envXMLConfig](file)

@@ -1,4 +1,4 @@
-package dynconfig
+package hotconfig
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"unicode"
 	"unsafe"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // utf8BOM is the UTF-8 encoded byte order mark U+FEFF that some editors write
@@ -40,7 +40,7 @@ func readAllStringWithoutBOM(file fs.File) (string, error) {
 // Example custom implementation:
 //
 //	// Only split on Unix newlines
-//	dynconfig.SplitLines = func(str string) []string {
+//	hotconfig.SplitLines = func(str string) []string {
 //	    return strings.Split(str, "\n")
 //	}
 //
@@ -73,7 +73,7 @@ var SplitLines = func(str string) []string {
 //
 // Example:
 //
-//	content, err := dynconfig.LoadString("data.txt")
+//	content, err := hotconfig.LoadString("data.txt")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -92,10 +92,10 @@ func LoadString(file fs.File) (string, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "message.txt",
-//	    dynconfig.LoadString,
-//	    dynconfig.SaveString,
+//	    hotconfig.LoadString,
+//	    hotconfig.SaveString,
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(s string) (string, error) {
@@ -115,7 +115,7 @@ func SaveString(file fs.File, config string) error {
 //
 //	type APIKey string
 //
-//	key, err := dynconfig.LoadStringT[APIKey]("api-key.txt")
+//	key, err := hotconfig.LoadStringT[APIKey]("api-key.txt")
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -138,10 +138,10 @@ func LoadStringT[T ~string](file fs.File) (T, error) {
 //
 //	type APIKey string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "api-key.txt",
-//	    dynconfig.LoadStringT[APIKey],
-//	    dynconfig.SaveStringT[APIKey],
+//	    hotconfig.LoadStringT[APIKey],
+//	    hotconfig.SaveStringT[APIKey],
 //	    nil, nil, nil,
 //	)
 func SaveStringT[T ~string](file fs.File, config T) error {
@@ -157,7 +157,7 @@ func SaveStringT[T ~string](file fs.File, config T) error {
 // Example:
 //
 //	// token.txt contains: "  abc123  \n"
-//	token, err := dynconfig.LoadStringTrimSpace("token.txt")
+//	token, err := hotconfig.LoadStringTrimSpace("token.txt")
 //	// token will be "abc123"
 func LoadStringTrimSpace(file fs.File) (string, error) {
 	return LoadStringTrimSpaceT[string](file)
@@ -171,10 +171,10 @@ func LoadStringTrimSpace(file fs.File) (string, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "token.txt",
-//	    dynconfig.LoadStringTrimSpace,
-//	    dynconfig.SaveStringTrimSpace,
+//	    hotconfig.LoadStringTrimSpace,
+//	    hotconfig.SaveStringTrimSpace,
 //	    nil, nil, nil,
 //	)
 func SaveStringTrimSpace(file fs.File, config string) error {
@@ -191,7 +191,7 @@ func SaveStringTrimSpace(file fs.File, config string) error {
 //	type Token string
 //
 //	// auth-token.txt contains: "  secret123  \n"
-//	token, err := dynconfig.LoadStringTrimSpaceT[Token]("auth-token.txt")
+//	token, err := hotconfig.LoadStringTrimSpaceT[Token]("auth-token.txt")
 //	// token will be Token("secret123")
 func LoadStringTrimSpaceT[T ~string](file fs.File) (T, error) {
 	str, err := readAllStringWithoutBOM(file)
@@ -212,10 +212,10 @@ func LoadStringTrimSpaceT[T ~string](file fs.File) (T, error) {
 //
 //	type Token string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "auth-token.txt",
-//	    dynconfig.LoadStringTrimSpaceT[Token],
-//	    dynconfig.SaveStringTrimSpaceT[Token],
+//	    hotconfig.LoadStringTrimSpaceT[Token],
+//	    hotconfig.SaveStringTrimSpaceT[Token],
 //	    nil, nil, nil,
 //	)
 func SaveStringTrimSpaceT[T ~string](file fs.File, config T) error {
@@ -235,7 +235,7 @@ func SaveStringTrimSpaceT[T ~string](file fs.File, config T) error {
 //	// db.example.com
 //	// cache.example.com
 //
-//	hosts, err := dynconfig.LoadStringLines("hosts.txt")
+//	hosts, err := hotconfig.LoadStringLines("hosts.txt")
 //	// hosts = []string{"api.example.com", "db.example.com", "cache.example.com"}
 func LoadStringLines(file fs.File) ([]string, error) {
 	return loadLines[string](file, lineFilter{})
@@ -261,10 +261,10 @@ func LoadStringLines(file fs.File) ([]string, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "hosts.txt",
-//	    dynconfig.LoadStringLines,
-//	    dynconfig.SaveStringLines(),
+//	    hotconfig.LoadStringLines,
+//	    hotconfig.SaveStringLines(),
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(hosts []string) ([]string, error) {
@@ -289,7 +289,7 @@ func SaveStringLines(sep ...string) func(file fs.File, config []string) error {
 //
 //	type Hostname string
 //
-//	hosts, err := dynconfig.LoadStringLinesT[Hostname]("servers.txt")
+//	hosts, err := hotconfig.LoadStringLinesT[Hostname]("servers.txt")
 //	// Returns []Hostname
 func LoadStringLinesT[T ~string](file fs.File) ([]T, error) {
 	return loadLines[T](file, lineFilter{})
@@ -306,10 +306,10 @@ func LoadStringLinesT[T ~string](file fs.File) ([]T, error) {
 //
 //	type Hostname string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "servers.txt",
-//	    dynconfig.LoadStringLinesT[Hostname],
-//	    dynconfig.SaveStringLinesT[Hostname](),
+//	    hotconfig.LoadStringLinesT[Hostname],
+//	    hotconfig.SaveStringLinesT[Hostname](),
 //	    nil, nil, nil,
 //	)
 func SaveStringLinesT[T ~string](sep ...string) func(file fs.File, config []T) error {
@@ -331,7 +331,7 @@ func SaveStringLinesT[T ~string](sep ...string) func(file fs.File, config []T) e
 //	//
 //	//   db.example.com
 //
-//	lines, err := dynconfig.LoadStringLinesTrimSpace("config.txt")
+//	lines, err := hotconfig.LoadStringLinesTrimSpace("config.txt")
 //	// lines = []string{"api.example.com", "db.example.com"}
 func LoadStringLinesTrimSpace(file fs.File) ([]string, error) {
 	return LoadStringLinesTrimSpaceT[string](file)
@@ -346,10 +346,10 @@ func LoadStringLinesTrimSpace(file fs.File) ([]string, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "emails.txt",
-//	    dynconfig.LoadStringLinesTrimSpace,
-//	    dynconfig.SaveStringLinesTrimSpace(),
+//	    hotconfig.LoadStringLinesTrimSpace,
+//	    hotconfig.SaveStringLinesTrimSpace(),
 //	    nil, nil, nil,
 //	)
 func SaveStringLinesTrimSpace(sep ...string) func(file fs.File, config []string) error {
@@ -380,7 +380,7 @@ func SaveStringLinesTrimSpace(sep ...string) func(file fs.File, config []string)
 //	//
 //	//   admin@example.com
 //
-//	emails, err := dynconfig.LoadStringLinesTrimSpaceT[Email]("emails.txt")
+//	emails, err := hotconfig.LoadStringLinesTrimSpaceT[Email]("emails.txt")
 //	// emails = []Email{"user@example.com", "admin@example.com"}
 func LoadStringLinesTrimSpaceT[T ~string](file fs.File) ([]T, error) {
 	return loadLines[T](file, lineFilter{trimSpace: true})
@@ -398,10 +398,10 @@ func LoadStringLinesTrimSpaceT[T ~string](file fs.File) ([]T, error) {
 //
 //	type Email string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "emails.txt",
-//	    dynconfig.LoadStringLinesTrimSpaceT[Email],
-//	    dynconfig.SaveStringLinesTrimSpaceT[Email](),
+//	    hotconfig.LoadStringLinesTrimSpaceT[Email],
+//	    hotconfig.SaveStringLinesTrimSpaceT[Email](),
 //	    nil, nil, nil,
 //	)
 func SaveStringLinesTrimSpaceT[T ~string](sep ...string) func(file fs.File, config []T) error {
@@ -424,7 +424,7 @@ func SaveStringLinesTrimSpaceT[T ~string](sep ...string) func(file fs.File, conf
 //	// spam.com
 //	// malicious.org
 //
-//	blocked, err := dynconfig.LoadStringLineSet("blocked.txt")
+//	blocked, err := hotconfig.LoadStringLineSet("blocked.txt")
 //	// blocked = map[string]struct{}{"spam.com": {}, "malicious.org": {}}
 //
 //	// Check membership
@@ -444,10 +444,10 @@ func LoadStringLineSet(file fs.File) (map[string]struct{}, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "blocked.txt",
-//	    dynconfig.LoadStringLineSet,
-//	    dynconfig.SaveStringLineSet(),
+//	    hotconfig.LoadStringLineSet,
+//	    hotconfig.SaveStringLineSet(),
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(set map[string]struct{}) (map[string]struct{}, error) {
@@ -475,7 +475,7 @@ func SaveStringLineSet(sep ...string) func(file fs.File, config map[string]struc
 //
 //	type Domain string
 //
-//	allowed, err := dynconfig.LoadStringLineSetT[Domain]("allowed-domains.txt")
+//	allowed, err := hotconfig.LoadStringLineSetT[Domain]("allowed-domains.txt")
 //	// Returns map[Domain]struct{}
 func LoadStringLineSetT[T ~string](file fs.File) (map[T]struct{}, error) {
 	return loadLineSet[T](file, lineFilter{})
@@ -493,10 +493,10 @@ func LoadStringLineSetT[T ~string](file fs.File) (map[T]struct{}, error) {
 //
 //	type Domain string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "allowed-domains.txt",
-//	    dynconfig.LoadStringLineSetT[Domain],
-//	    dynconfig.SaveStringLineSetT[Domain](),
+//	    hotconfig.LoadStringLineSetT[Domain],
+//	    hotconfig.SaveStringLineSetT[Domain](),
 //	    nil, nil, nil,
 //	)
 func SaveStringLineSetT[T ~string](sep ...string) func(file fs.File, config map[T]struct{}) error {
@@ -524,7 +524,7 @@ func SaveStringLineSetT[T ~string](sep ...string) func(file fs.File, config map[
 //	//   safe.org
 //	//   trusted.com
 //
-//	whitelist, err := dynconfig.LoadStringLineSetTrimSpace("whitelist.txt")
+//	whitelist, err := hotconfig.LoadStringLineSetTrimSpace("whitelist.txt")
 //	// whitelist = map[string]struct{}{"trusted.com": {}, "safe.org": {}}
 func LoadStringLineSetTrimSpace(file fs.File) (map[string]struct{}, error) {
 	return LoadStringLineSetTrimSpaceT[string](file)
@@ -541,10 +541,10 @@ func LoadStringLineSetTrimSpace(file fs.File) (map[string]struct{}, error) {
 //
 // Example:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "whitelist.txt",
-//	    dynconfig.LoadStringLineSetTrimSpace,
-//	    dynconfig.SaveStringLineSetTrimSpace(),
+//	    hotconfig.LoadStringLineSetTrimSpace,
+//	    hotconfig.SaveStringLineSetTrimSpace(),
 //	    nil, nil, nil,
 //	)
 func SaveStringLineSetTrimSpace(sep ...string) func(file fs.File, config map[string]struct{}) error {
@@ -577,7 +577,7 @@ func SaveStringLineSetTrimSpace(sep ...string) func(file fs.File, config map[str
 //	//   10.0.0.1
 //	//   192.168.1.1
 //
-//	blocked, err := dynconfig.LoadStringLineSetTrimSpaceT[IPAddress]("blocked-ips.txt")
+//	blocked, err := hotconfig.LoadStringLineSetTrimSpaceT[IPAddress]("blocked-ips.txt")
 //	// blocked = map[IPAddress]struct{}{"192.168.1.1": {}, "10.0.0.1": {}}
 func LoadStringLineSetTrimSpaceT[T ~string](file fs.File) (map[T]struct{}, error) {
 	return loadLineSet[T](file, lineFilter{trimSpace: true})
@@ -598,10 +598,10 @@ func LoadStringLineSetTrimSpaceT[T ~string](file fs.File) (map[T]struct{}, error
 //
 //	type IPAddress string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "blocked-ips.txt",
-//	    dynconfig.LoadStringLineSetTrimSpaceT[IPAddress],
-//	    dynconfig.SaveStringLineSetTrimSpaceT[IPAddress](),
+//	    hotconfig.LoadStringLineSetTrimSpaceT[IPAddress],
+//	    hotconfig.SaveStringLineSetTrimSpaceT[IPAddress](),
 //	    nil, nil, nil,
 //	)
 func SaveStringLineSetTrimSpaceT[T ~string](sep ...string) func(file fs.File, config map[T]struct{}) error {
@@ -667,13 +667,13 @@ type LineFormat struct {
 //	//
 //	//   user@example.com
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "emails.txt",
-//	    dynconfig.LoadStringLinesFormat(dynconfig.LineFormat{
+//	    hotconfig.LoadStringLinesFormat(hotconfig.LineFormat{
 //	        TrimSpace:      true,
 //	        CommentMarkers: []string{"#"},
 //	    }),
-//	    dynconfig.SaveStringLinesTrimSpace(), // writes without comments
+//	    hotconfig.SaveStringLinesTrimSpace(), // writes without comments
 //	    nil, nil, nil,
 //	)
 //	// loader.Get() = []string{"admin@example.com", "user@example.com"}
@@ -691,9 +691,9 @@ func LoadStringLinesFormat(format LineFormat) func(file fs.File) ([]string, erro
 //
 //	type Hostname string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "servers.txt",
-//	    dynconfig.LoadStringLinesFormatT[Hostname](dynconfig.LineFormat{
+//	    hotconfig.LoadStringLinesFormatT[Hostname](hotconfig.LineFormat{
 //	        CommentMarkers: []string{"#", "//"},
 //	    }),
 //	    nil, nil, nil, nil,
@@ -722,9 +722,9 @@ func LoadStringLinesFormatT[T ~string](format LineFormat) func(file fs.File) ([]
 //	// spam.com
 //	// malicious.org   // since 2026
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "blocked.txt",
-//	    dynconfig.LoadStringLineSetFormat(dynconfig.LineFormat{
+//	    hotconfig.LoadStringLineSetFormat(hotconfig.LineFormat{
 //	        CommentMarkers: []string{"//"},
 //	    }),
 //	    nil, nil, nil, nil,
@@ -744,9 +744,9 @@ func LoadStringLineSetFormat(format LineFormat) func(file fs.File) (map[string]s
 //
 //	type IPAddress string
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "blocked-ips.txt",
-//	    dynconfig.LoadStringLineSetFormatT[IPAddress](dynconfig.LineFormat{
+//	    hotconfig.LoadStringLineSetFormatT[IPAddress](hotconfig.LineFormat{
 //	        TrimSpace:      true,
 //	        CommentMarkers: []string{"#"},
 //	    }),
@@ -778,10 +778,10 @@ type lineFilter struct {
 func newLineFilter(format LineFormat) (lineFilter, error) {
 	for _, marker := range format.CommentMarkers {
 		if marker == "" {
-			return lineFilter{}, errors.New("dynconfig: empty line comment marker in LineFormat.CommentMarkers")
+			return lineFilter{}, errors.New("hotconfig: empty line comment marker in LineFormat.CommentMarkers")
 		}
 		if strings.ContainsAny(marker, "\n\r") {
-			return lineFilter{}, fmt.Errorf("dynconfig: line comment marker %q in LineFormat.CommentMarkers contains a line break", marker)
+			return lineFilter{}, fmt.Errorf("hotconfig: line comment marker %q in LineFormat.CommentMarkers contains a line break", marker)
 		}
 	}
 	return lineFilter{

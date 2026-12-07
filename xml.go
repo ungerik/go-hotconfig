@@ -1,15 +1,15 @@
-package dynconfig
+package hotconfig
 
 import (
 	"context"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
-// LoadXML returns a function that loads XML configuration from a file.
+// LoadXML loads XML configuration from a file into a value of type T.
 //
-// This is a loader function compatible with LoadAndWatch and MustLoadAndWatch.
-// The returned function unmarshals the XML file into a configuration struct of type T.
+// It is a load function itself, not a factory: pass LoadXML[T] as the load
+// argument of NewLoader, LoadAndWatch or MustLoadAndWatch.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from XML
@@ -22,9 +22,10 @@ import (
 //	    Port     int      `xml:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.xml",
-//	    dynconfig.LoadXML[Config],
+//	    hotconfig.LoadXML[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -59,10 +60,10 @@ func LoadXML[T any](file fs.File) (config T, err error) {
 //	    Port     int      `xml:"port"`
 //	}
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.xml",
-//	    dynconfig.LoadXML[Config],
-//	    dynconfig.SaveXML[Config],
+//	    hotconfig.LoadXML[Config],
+//	    hotconfig.SaveXML[Config],
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(cfg Config) (Config, error) {

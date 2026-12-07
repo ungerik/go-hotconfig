@@ -8,6 +8,58 @@ and this project adheres to [Go module versioning](https://go.dev/doc/modules/ve
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-07
+
+The first release under the new name and import path, and the first stable
+release after v1.0.0. It contains the changes of v1.1.0-beta.1, v1.1.0-rc.1 and
+v1.1.0-rc.2 below; the changes listed here are new since v1.1.0-rc.2.
+
+### Changed
+
+- Renamed to go-hotconfig: the module path is `unger.software/go-hotconfig`
+  (and `unger.software/go-hotconfig/loadenv`), the package `hotconfig`, in
+  the new GitHub repository github.com/ungerik/go-hotconfig, which
+  unger.software answers the go command's import path lookup with. Versions
+  up to v1.1.0-rc.2 remain `github.com/ungerik/go-dynconfig` in the
+  repository of that name, which gets no further releases, so `go get -u` of
+  the old path keeps resolving to v1.1.0-rc.2.
+- Requires `unger.software/go-fs` v1.0.0, the first stable release of go-fs
+  under its new path, instead of `github.com/ungerik/go-fs` v1.0.0-rc.1.
+- The errors for an invalid `LineFormat.CommentMarkers` entry start with
+  `hotconfig:` instead of `dynconfig:`.
+- The `go.mod` files retract v1.0.0 through v1.1.0-rc.2 under the new paths.
+  Those versions belong to `github.com/ungerik/go-dynconfig`; module proxies
+  that listed them under `unger.software/go-hotconfig` while the repositories
+  were shared no longer offer them to `go list -m -versions` or version
+  pickers.
+- Documented with warnings in the README, the loadenv load functions and
+  `Loader.Set`/`Mutate`: a `Loader` that loads with `loadenv.LoadEnvJSON` or
+  `LoadEnvXML` and has a save function writes every environment variable
+  override into the config file on `Set` and `Mutate`. The file's own value is
+  lost, the override stays after the variable is unset, and secrets from the
+  environment are stored in plain text. Pass `nil` as the save function with
+  the loadenv loaders. Behavior is unchanged; it was not documented before.
+
+### Upgrading from v1.0.0
+
+- Replace `github.com/ungerik/go-dynconfig` with `unger.software/go-hotconfig`
+  in every import and `go.mod`, and the package name `dynconfig.` with
+  `hotconfig.`, then `go get unger.software/go-hotconfig@v1.1.0` (and
+  `unger.software/go-hotconfig/loadenv@v1.1.0` if you use it).
+  v1.1.0-rc.2 is the last version of `github.com/ungerik/go-dynconfig`.
+- Go 1.26 or newer is required.
+- `SaveJSON[T]` and `SaveXML[T]` are save functions themselves, not factories:
+  pass them to `NewLoader` without calling them. They write compact output; use
+  `SaveJSONIndent[T](indent)` or `SaveXMLIndent[T](indent)` for indented
+  output. An empty indent puts every element on its own line without
+  indentation.
+- Code that calls go-fs directly imports `unger.software/go-fs` and follows
+  the go-fs v1.0.0 API (for example `File.URI` instead of `File.URL`); see the
+  go-fs CHANGELOG. File URIs follow RFC 8089, so a relative URI like
+  `file://conf/app.json` names the host `conf`; use a plain path instead.
+- `NewLoader` resolves a relative local path to an absolute path when the
+  `Loader` is created, so `Loader.File` returns the absolute path.
+
 ## [v1.1.0-rc.2] - 2026-11-23
 
 ### Added

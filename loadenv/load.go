@@ -3,18 +3,27 @@ package loadenv
 import (
 	"context"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // LoadEnvJSON loads JSON configuration with environment variable overrides.
 //
-// This is a loader function compatible with dynconfig.LoadAndWatch and
+// This is a loader function compatible with hotconfig.LoadAndWatch and
 // MustLoadAndWatch. It:
 //  1. Unmarshals the JSON file into a configuration struct of type T
 //  2. Overrides values with environment variables based on `env` struct tags
 //
 // Environment variables are parsed using the `env` struct tag.
 // See ParseEnv for details on struct tag format and supported types.
+//
+// Warning: the returned value has the environment variables already applied,
+// and a Loader saves exactly that value. With a save function, Loader.Set and
+// Loader.Mutate write every environment override into the config file: the
+// file's own value for the field is lost, the override stays after the
+// environment variable is unset, and secrets passed through the environment are
+// stored in plain text. Pass nil as the save function when loading with this
+// function, or save through a separate Loader whose load function reads only the
+// file.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from JSON
@@ -30,7 +39,7 @@ import (
 //	// config.json contains: {"database": "dev.db", "port": 3000, "debug": false}
 //	// Environment has: DB_NAME=prod.db, APP_PORT=8080
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[*Config],
 //	    nil, nil, nil, nil,
@@ -42,9 +51,10 @@ import (
 //
 // Example with error handling:
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil,
 //	    func(err error) Config {
 //	        log.Printf("Config error: %v", err)
@@ -66,13 +76,22 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 
 // LoadEnvXML loads XML configuration with environment variable overrides.
 //
-// This is a loader function compatible with dynconfig.LoadAndWatch and
+// This is a loader function compatible with hotconfig.LoadAndWatch and
 // MustLoadAndWatch. It:
 //  1. Unmarshals the XML file into a configuration struct of type T
 //  2. Overrides values with environment variables based on `env` struct tags
 //
 // Environment variables are parsed using the `env` struct tag.
 // See ParseEnv for details on struct tag format and supported types.
+//
+// Warning: the returned value has the environment variables already applied,
+// and a Loader saves exactly that value. With a save function, Loader.Set and
+// Loader.Mutate write every environment override into the config file: the
+// file's own value for the field is lost, the override stays after the
+// environment variable is unset, and secrets passed through the environment are
+// stored in plain text. Pass nil as the save function when loading with this
+// function, or save through a separate Loader whose load function reads only the
+// file.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from XML
@@ -89,7 +108,7 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 //	// config.xml contains: <config><database>dev.db</database><port>3000</port></config>
 //	// Environment has: DB_NAME=prod.db, APP_PORT=8080
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.xml",
 //	    loadenv.LoadEnvXML[*Config],
 //	    nil, nil, nil, nil,

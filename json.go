@@ -1,15 +1,15 @@
-package dynconfig
+package hotconfig
 
 import (
 	"context"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
-// LoadJSON returns a function that loads JSON configuration from a file.
+// LoadJSON loads JSON configuration from a file into a value of type T.
 //
-// This is a loader function compatible with LoadAndWatch and MustLoadAndWatch.
-// The returned function unmarshals the JSON file into a configuration struct of type T.
+// It is a load function itself, not a factory: pass LoadJSON[T] as the load
+// argument of NewLoader, LoadAndWatch or MustLoadAndWatch.
 //
 // Type Parameters:
 //   - T: The configuration type to unmarshal from JSON
@@ -21,9 +21,10 @@ import (
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -35,9 +36,10 @@ import (
 //
 // Example with MustLoadAndWatch:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[*Config],
+//	    hotconfig.LoadJSON[*Config],
+//	    nil, // save (write-back function used by Set)
 //	    nil, nil, nil,
 //	)
 func LoadJSON[T any](file fs.File) (config T, err error) {
@@ -65,10 +67,10 @@ func LoadJSON[T any](file fs.File) (config T, err error) {
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
-//	    dynconfig.SaveJSON[Config],
+//	    hotconfig.LoadJSON[Config],
+//	    hotconfig.SaveJSON[Config],
 //	    nil, nil, nil,
 //	)
 //	err := loader.Mutate(false, func(cfg Config) (Config, error) {

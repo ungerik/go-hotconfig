@@ -1,4 +1,4 @@
-// Package dynconfig provides dynamic configuration loading with automatic file watching
+// Package hotconfig provides dynamic configuration loading with automatic file watching
 // and hot reload capabilities.
 //
 // The package offers type-safe configuration loading from various file formats (JSON, XML, text)
@@ -24,7 +24,12 @@
 //	    Port int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadAndWatch(
+//	    "config.json",
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
+//	    nil, nil, nil,
+//	)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -32,21 +37,24 @@
 //	config := loader.Get() // Get current config
 //	fmt.Println(config.Host, config.Port)
 //
-// Load configuration with environment variable merging:
+// Load configuration with environment variable merging, using the load
+// function of the unger.software/go-hotconfig/loadenv submodule. Fields tagged
+// like `env:"APP_PORT"` are overridden by the environment:
 //
-//	loader, err := dynconfig.LoadEnvJSON[Config]("config.json", "APP")
-//	if err != nil {
-//	    log.Fatal(err)
-//	}
-//
-//	// Environment variables like APP_HOST and APP_PORT will override JSON values
+//	loader, err := hotconfig.LoadAndWatch(
+//	    "config.json",
+//	    loadenv.LoadEnvJSON[Config],
+//	    nil, nil, nil, nil,
+//	)
 //
 // # Callbacks
 //
 // Use callbacks for custom behavior during the configuration lifecycle:
 //
-//	loader, err := dynconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save (write-back function used by Set)
 //	    func(cfg Config) Config {
 //	        // Called after successful load - transform config
 //	        cfg.Host = strings.ToLower(cfg.Host)
@@ -67,27 +75,30 @@
 //
 // 1. No recovery (fail on error):
 //
-//	loader, err := dynconfig.LoadJSON[Config]("config.json")
+//	loader, err := hotconfig.LoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
 //
 // 2. Fallback configuration:
 //
-//	loader, err := dynconfig.LoadJSON[Config](
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
-//	    nil,
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save
+//	    nil, // onLoad
 //	    func(err error) Config {
 //	        return Config{Host: "localhost", Port: 8080}
 //	    },
+//	    nil, // onInvalidate
 //	)
 //
 // 3. Panic on error:
 //
-//	loader := dynconfig.MustLoadAndWatch(...)
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 // See the individual functions for more details and examples.
-package dynconfig
+package hotconfig
 
 import (
 	"errors"
@@ -96,7 +107,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/ungerik/go-fs"
+	"unger.software/go-fs"
 )
 
 // Loader watches a file for changes and loads a configuration of type T from it
@@ -118,7 +129,7 @@ import (
 //	    Port     int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadJSON[AppConfig]("config.json")
+//	loader, err := hotconfig.LoadAndWatch("config.json", hotconfig.LoadJSON[AppConfig], nil, nil, nil, nil)
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
@@ -161,11 +172,11 @@ type Loader[T any] struct {
 //
 // Example:
 //
-//	loader := dynconfig.NewLoader(
+//	loader := hotconfig.NewLoader(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        err := f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
 //	        return cfg, err
 //	    },
 //	    nil, // No save function
@@ -250,11 +261,12 @@ func absLocalFile(file fs.File) fs.File {
 //	    Port int    `json:"port"`
 //	}
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, // No save function
 //	    func(cfg Config) Config {
@@ -278,11 +290,12 @@ func absLocalFile(file fs.File) fs.File {
 //
 // Example with minimal error handling:
 //
-//	loader, err := dynconfig.LoadAndWatch(
+//	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, nil, nil, nil, // No save or callbacks
 //	)
@@ -334,11 +347,12 @@ func LoadAndWatch[T any](
 //	}
 //
 //	// Panic if config.json cannot be loaded initially
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    func(f fs.File) (Config, error) {
 //	        var cfg Config
-//	        return cfg, f.ReadJSON(&cfg)
+//	        err := f.ReadJSON(context.Background(), &cfg)
+//	        return cfg, err
 //	    },
 //	    nil, nil, nil, nil,
 //	)
@@ -376,7 +390,7 @@ func MustLoadAndWatch[T any](
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	fmt.Println("Watching:", loader.File())
 func (l *Loader[T]) File() fs.File {
 	if l == nil {
@@ -396,7 +410,7 @@ func (l *Loader[T]) File() fs.File {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //	if loader.Loaded() {
 //	    config := loader.Get() // Won't trigger a reload
 //	}
@@ -423,7 +437,7 @@ func (l *Loader[T]) Loaded() bool {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 //	// Manually invalidate to force reload
 //	loader.Invalidate()
@@ -463,7 +477,7 @@ func (l *Loader[T]) Invalidate() {
 //
 // Example:
 //
-//	loader := dynconfig.NewLoader(...)
+//	loader := hotconfig.NewLoader(...)
 //	if err := loader.Watch(); err != nil {
 //	    log.Fatal(err)
 //	}
@@ -507,8 +521,8 @@ func (l *Loader[T]) Watch() error {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
-//	// Automatically watching from LoadJSON
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
+//	// Watching since MustLoadAndWatch
 //
 //	// Stop watching when done
 //	if err := loader.Unwatch(); err != nil {
@@ -547,7 +561,7 @@ func (l *Loader[T]) Unwatch() error {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config]("config.json")
+//	loader := hotconfig.MustLoadAndWatch("config.json", hotconfig.LoadJSON[Config], nil, nil, nil, nil)
 //
 //	// Load or get cached config
 //	config, err := loader.Load()
@@ -599,9 +613,11 @@ func (l *Loader[T]) Load() (T, error) {
 //
 // Example:
 //
-//	loader, _ := dynconfig.LoadJSON[Config](
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    nil,
+//	    hotconfig.LoadJSON[Config],
+//	    nil, // save
+//	    nil, // onLoad
 //	    func(err error) Config {
 //	        return Config{Host: "localhost", Port: 8080}
 //	    },
@@ -707,6 +723,12 @@ func (l *Loader[T]) Get() T {
 //     overwrite rather than failing, protected only by the Loader's in-process
 //     mutex.
 //
+// Warning: the value saved is the configuration as the load function returned
+// it. If the load function merges in values from elsewhere, such as the
+// environment variable overrides of loadenv.LoadEnvJSON and LoadEnvXML, those
+// values are written into the file too, replacing the file's own values and
+// storing secrets from the environment in plain text.
+//
 // Safe to call on a nil Loader (returns an error). Thread-safe.
 //
 // Example atomically incrementing a counter stored as JSON, even across processes:
@@ -715,10 +737,10 @@ func (l *Loader[T]) Get() T {
 //	    Value int `json:"value"`
 //	}
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "counter.json",
-//	    dynconfig.LoadJSON[Counter],
-//	    dynconfig.SaveJSON[Counter],
+//	    hotconfig.LoadJSON[Counter],
+//	    hotconfig.SaveJSON[Counter],
 //	    nil, nil, nil,
 //	)
 //
@@ -798,15 +820,21 @@ func (l *Loader[T]) Mutate(reload bool, mutate func(config T) (T, error)) (err e
 // directory must exist). Like Mutate, it does not apply the onLoad callback; the
 // value passed is written and cached as-is.
 //
+// Warning: the value saved is the whole configuration passed to Set, typically one
+// obtained from Get. If the load function merges in values from elsewhere, such as the
+// environment variable overrides of loadenv.LoadEnvJSON and LoadEnvXML, those
+// values are written into the file too, replacing the file's own values and
+// storing secrets from the environment in plain text.
+//
 // A save function must have been passed to the constructor. Safe to call on a nil
 // Loader (returns an error). Thread-safe.
 //
 // Example writing a whole configuration value:
 //
-//	loader := dynconfig.MustLoadAndWatch(
+//	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
-//	    dynconfig.LoadJSON[Config],
-//	    dynconfig.SaveJSONIndent[Config]("  "),
+//	    hotconfig.LoadJSON[Config],
+//	    hotconfig.SaveJSONIndent[Config]("  "),
 //	    nil, nil, nil,
 //	)
 //
