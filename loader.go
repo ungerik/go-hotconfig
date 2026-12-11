@@ -1,17 +1,18 @@
-// Package hotconfig provides dynamic configuration loading with automatic file watching
-// and hot reload capabilities.
+// Package hotconfig provides dynamic configuration loading with automatic file watching,
+// hot reloading, and optional atomic write-back.
 //
 // The package offers type-safe configuration loading from various file formats (JSON, XML, text)
-// with automatic reloading when files change, environment variable merging, and flexible
-// error handling through callbacks.
+// with automatic reloading when files change, flexible error handling through callbacks,
+// and cross-process-safe writes via Loader.Mutate and Loader.Set.
 //
 // # Core Features
 //
 //   - Generic type-safe configuration loading
-//   - Automatic file watching and hot reload
-//   - Multiple format support (JSON, XML, text files)
-//   - Environment variable integration
-//   - Thread-safe operations
+//   - Automatic file watching and lazy hot reload
+//   - Multiple format support (JSON, XML, UTF-8 text files)
+//   - Atomic write-back with Loader.Mutate and Loader.Set
+//   - Environment variable merging via the unger.software/go-hotconfig/loadenv submodule
+//   - Thread-safe and nil-safe operations
 //   - Flexible error handling with callbacks
 //   - Manual or automatic configuration lifecycle
 //
@@ -27,7 +28,7 @@
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[Config],
-//	    nil, // save (write-back function used by Set)
+//	    nil, // save (write-back function used by Set and Mutate)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -39,7 +40,8 @@
 //
 // Load configuration with environment variable merging, using the load
 // function of the unger.software/go-hotconfig/loadenv submodule. Fields tagged
-// like `env:"APP_PORT"` are overridden by the environment:
+// like `env:"APP_PORT"` are overridden by the environment (keep save nil so
+// environment overrides are not written back to disk):
 //
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
@@ -54,7 +56,7 @@
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[Config],
-//	    nil, // save (write-back function used by Set)
+//	    nil, // save (write-back function used by Set and Mutate)
 //	    func(cfg Config) Config {
 //	        // Called after successful load - transform config
 //	        cfg.Host = strings.ToLower(cfg.Host)
@@ -165,9 +167,9 @@ type Loader[T any] struct {
 // Parameters:
 //   - file: The file to load configuration from
 //   - load: Function to load configuration from the file
-//   - save: Optional function to write configuration back to the file, used by Set (can be nil)
+//   - save: Optional function to write configuration back to the file, used by Set and Mutate (can be nil)
 //   - onLoad: Optional callback called after successful load (can be nil)
-//   - onError: Optional callback to handle errors (can be nil)
+//   - onError: Optional callback to handle load errors (can be nil)
 //   - onInvalidate: Optional callback called when config is invalidated (can be nil)
 //
 // Example:
@@ -236,23 +238,24 @@ func absLocalFile(file fs.File) fs.File {
 // All Loader methods are thread-safe and can be called on a nil Loader.
 //
 // Parameters:
-//   - file: The file to load configuration from
+//   - file: The file to load configuration from (relative local paths are resolved to absolute paths; must not be empty)
 //   - load: Function to load configuration from the file (required, must not be nil)
-//   - save: Optional function to write configuration back to the file, used by Set (can be nil)
+//   - save: Optional function to write configuration back to the file, used by Set and Mutate (can be nil)
 //   - onLoad: Optional callback called after each successful load (can be nil)
 //   - onError: Optional callback to handle load errors (can be nil)
 //   - onInvalidate: Optional callback called when config is invalidated due to file changes (can be nil)
 //
 // File Watching:
 //   - The file's directory is watched for file creation and modification events
-//   - If the file doesn't exist yet but its directory does, watching starts successfully
-//   - The configuration will be loaded when the file is created
-//   - Returns an error if the directory cannot be watched
+//   - Returns an error if the directory cannot be watched (regardless of onError)
+//   - If the file does not exist yet but its directory does and onError is provided,
+//     watching continues and creating the file invalidates the cache so the next Get or Load reads it
 //
 // Error Handling:
-//   - If the initial load fails and onError is nil, returns the error
-//   - If onError is provided, it handles the error and LoadAndWatch succeeds
-//   - Subsequent load errors are handled by onError or return the last known config
+//   - Always returns an error if load is nil, file is empty, or Watch fails
+//   - If the initial load fails and onError is nil, stops watching and returns the error
+//   - If the initial load fails and onError is provided, calls onError and returns the watching Loader with a nil error
+//   - Subsequent load errors call onError (if set) or return the last known config; failed loads are not cached
 //
 // Example with all callbacks:
 //
@@ -335,8 +338,9 @@ func LoadAndWatch[T any](
 // This is a convenience wrapper for cases where you want the application
 // to fail fast if the initial configuration cannot be loaded.
 //
-// Note: This only panics on initial load errors when onError is nil.
-// If onError is provided, this function will not panic even if the initial load fails.
+// Note: This always panics if load is nil, file is empty, or watching the
+// directory fails. On initial load errors, it panics only when onError is nil;
+// if onError is provided, MustLoadAndWatch succeeds and keeps watching.
 //
 // Parameters: Same as LoadAndWatch
 //
@@ -386,7 +390,8 @@ func MustLoadAndWatch[T any](
 
 // File returns the file path that is being watched for changes.
 //
-// Returns fs.InvalidFile if called on a nil Loader.
+// For a relative local path passed to the constructor, File returns the resolved
+// absolute path. Returns fs.InvalidFile if called on a nil Loader.
 //
 // Example:
 //
@@ -399,12 +404,13 @@ func (l *Loader[T]) File() fs.File {
 	return l.file
 }
 
-// Loaded returns true if the configuration has been successfully loaded.
+// Loaded returns true if the Loader currently holds a valid cached configuration
+// (after a successful Load, Get, Set, or Mutate, and before any Invalidate).
 //
 // This returns false if:
 //   - The Loader is nil
-//   - No successful load has occurred yet
-//   - The configuration has been invalidated due to file changes
+//   - No successful load or write has occurred yet
+//   - The configuration has been invalidated due to file changes or Invalidate()
 //
 // Thread-safe.
 //
@@ -546,18 +552,21 @@ func (l *Loader[T]) Unwatch() error {
 // Load returns the current configuration, loading it from the file if necessary.
 //
 // Behavior:
-//   - If already loaded and not invalidated, returns cached configuration
+//   - If already loaded and not invalidated, returns cached configuration and nil error
 //   - If not loaded or invalidated, loads from file first
-//   - On successful load, calls onLoad callback if provided
-//   - On load error with onError callback, returns onError result and the error
-//   - On load error without onError, returns last known config and the error
+//   - On successful load, calls onLoad (if provided), caches the result, and returns it with nil error
+//   - On load error with onError provided, calls onError and returns (onError(err), err) without caching
+//   - On load error without onError, returns (lastKnownConfig, err) without marking the cache valid
+//
+// Because failed loads do not mark the cache valid, subsequent Load or Get calls
+// retry reading the file until a load succeeds.
 //
 // This method is thread-safe and can be called on a nil Loader
 // (returns zero value of T and an error).
 //
 // Returns:
-//   - The configuration value
-//   - An error if loading failed (nil on success or if onError handled it)
+//   - The configuration value (loaded, cached, onError fallback, or last known config)
+//   - An error if loading failed (always non-nil on load failure, even when onError is provided)
 //
 // Example:
 //

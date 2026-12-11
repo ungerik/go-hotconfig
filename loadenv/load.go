@@ -54,7 +54,7 @@ import (
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[Config],
-//	    nil, // save (write-back function used by Set)
+//	    nil, // save (keep nil with loadenv so overrides are not written back)
 //	    nil,
 //	    func(err error) Config {
 //	        log.Printf("Config error: %v", err)
@@ -102,7 +102,7 @@ func LoadEnvJSON[T any](file fs.File) (config T, err error) {
 //	    XMLName  xml.Name `xml:"config"`
 //	    Database string   `xml:"database" env:"DB_NAME"`
 //	    Port     int      `xml:"port"     env:"APP_PORT"`
-//	    Debug    bool     `xml:"debug"     env:"DEBUG"`
+//	    Debug    bool     `xml:"debug"    env:"DEBUG"`
 //	}
 //
 //	// config.xml contains: <config><database>dev.db</database><port>3000</port></config>

@@ -14,23 +14,23 @@ type Config struct {
 }
 
 // Load config of type *Config from "config.json" and watch for changes.
-// config.Get() will return the latest configuration of type *Config
-// independent of any errors during loading.
+// Because onError is nil, an initial load failure panics, while later reload
+// errors cause config.Get() to return the last known configuration.
 var config = hotconfig.MustLoadAndWatch(
 	"config.json",
 	loadenv.LoadEnvJSON[*Config],
-	nil, // save: nil means Set is not used
+	nil, // save: keep nil with loadenv (Set/Mutate write-back disabled)
 	nil, // onLoad
-	nil, // onError: nil means that errors will panic
+	nil, // onError: nil panics on initial load error, keeps last known config on reload errors
 	nil, // onInvalidate
 )
 
-// Use the callbacks to log what's happening
-// and return a default configuration in case of an error.
-var emailBlackist = hotconfig.MustLoadAndWatch(
+// Use the callbacks to log lifecycle events and return a fallback
+// configuration whenever loading fails.
+var emailBlacklist = hotconfig.MustLoadAndWatch(
 	"email-blacklist.txt",
 	hotconfig.LoadStringLineSetTrimSpace,
-	nil, // save: nil means Set is not used
+	nil, // save: nil means Set/Mutate write-back is disabled
 	// onLoad
 	func(loaded map[string]struct{}) map[string]struct{} {
 		log.Printf("Loaded email blacklist with %d addresses", len(loaded))
@@ -39,7 +39,7 @@ var emailBlackist = hotconfig.MustLoadAndWatch(
 	// onError
 	func(err error) map[string]struct{} {
 		log.Printf("Can't load email blacklist because: %s", err)
-		return map[string]struct{}{"spam1@example.com": {}} // default in case of an error
+		return map[string]struct{}{"spam1@example.com": {}} // fallback on error
 	},
 	// onInvalidate
 	func() {
@@ -48,8 +48,7 @@ var emailBlackist = hotconfig.MustLoadAndWatch(
 )
 
 func main() {
-	// Get will always return the latest configuration
-	// independent of any errors during loading
+	// Get always returns a usable configuration (cached, reloaded, last known, or onError fallback).
 	log.Printf("Loaded config: %#v", config.Get())
-	log.Printf("Loaded blacklist: %s", emailBlackist.Get())
+	log.Printf("Loaded blacklist: %v", emailBlacklist.Get())
 }
