@@ -31,11 +31,12 @@ func readAllStringWithoutBOM(file fs.File) (string, error) {
 
 // SplitLines is a configurable function that splits a string at newlines.
 //
-// The default implementation splits on both '\n' and '\r' characters,
-// effectively handling Unix (\n), Windows (\r\n), and old Mac (\r) line endings.
+// The default implementation uses strings.FieldsFunc on '\n' and '\r',
+// handling Unix (\n), Windows (\r\n), and classic Mac (\r) line endings while
+// dropping empty lines and leading/trailing line breaks.
 //
-// You can replace this function with a custom implementation for different
-// line splitting behavior.
+// Replace this function at startup if you need different line-splitting behavior
+// (for example, using strings.Split to keep empty lines).
 //
 // Example custom implementation:
 //
@@ -437,7 +438,8 @@ func LoadStringLineSet(file fs.File) (map[string]struct{}, error) {
 
 // SaveStringLineSet returns a save function that writes a set of strings to the
 // file, one per line, overwriting any existing content. The lines are sorted so
-// the output is deterministic regardless of map iteration order.
+// the output is deterministic regardless of map iteration order, and entries
+// that collide after separator sanitization are written only once.
 //
 // See SaveStringLines for the separator handling.
 // It is the write counterpart to LoadStringLineSet.
@@ -534,7 +536,8 @@ func LoadStringLineSetTrimSpace(file fs.File) (map[string]struct{}, error) {
 // strings to the file, one per line, with each line trimmed of leading and
 // trailing whitespace and empty lines dropped, overwriting any existing content.
 // The lines are sorted so the output is deterministic regardless of map
-// iteration order.
+// iteration order, and entries that collide after sanitizing and trimming are
+// written only once.
 //
 // See SaveStringLines for the separator handling.
 // It is the write counterpart to LoadStringLineSetTrimSpace.
@@ -621,7 +624,7 @@ func SaveStringLineSetTrimSpaceT[T ~string](sep ...string) func(file fs.File, co
 //
 // The zero value reads the lines like LoadStringLines and LoadStringLineSet.
 // Like all line loaders, the LineFormat loaders remove a UTF-8 byte order mark
-// at the start of the file, so it can not hide a comment on the first line.
+// at the start of the file, so it cannot hide a comment on the first line.
 type LineFormat struct {
 	// TrimSpace trims leading and trailing whitespace from every line and
 	// skips lines that are empty after trimming, like LoadStringLinesTrimSpace
@@ -638,8 +641,8 @@ type LineFormat struct {
 	// indented one, yields no value, and "spam.com   # reported" yields
 	// "spam.com" also without TrimSpace.
 	//
-	// There is no escape syntax: a value can not contain a marker. Choose
-	// markers that do not occur in values, for example "//" cuts URLs like
+	// There is no escape syntax: a value cannot contain a marker. Choose
+	// markers that do not occur in values; for example, "//" cuts URLs like
 	// "https://example.com" after "https:".
 	//
 	// An empty marker, or one containing a line break ('\n' or '\r'), is an
@@ -763,7 +766,7 @@ func LoadStringLineSetFormatT[T ~string](format LineFormat) func(file fs.File) (
 }
 
 // lineFilter is a LineFormat prepared for reading: its comment markers are
-// checked and copied so the caller can not change them later.
+// checked and copied so the caller cannot change them later.
 type lineFilter struct {
 	trimSpace bool
 	markers   []string

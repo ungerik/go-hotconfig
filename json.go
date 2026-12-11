@@ -24,7 +24,7 @@ import (
 //	loader, err := hotconfig.LoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[Config],
-//	    nil, // save (write-back function used by Set)
+//	    nil, // save (write-back function used by Set and Mutate)
 //	    nil, nil, nil,
 //	)
 //	if err != nil {
@@ -39,7 +39,7 @@ import (
 //	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    hotconfig.LoadJSON[*Config],
-//	    nil, // save (write-back function used by Set)
+//	    nil, // save (write-back function used by Set and Mutate)
 //	    nil, nil, nil,
 //	)
 func LoadJSON[T any](file fs.File) (config T, err error) {
@@ -82,10 +82,10 @@ func SaveJSON[T any](file fs.File, config T) error {
 }
 
 // SaveJSONIndent returns a save function that writes JSON with the given indent.
-// An empty indent puts every element on its own line without indentation,
-// use SaveJSON for compact JSON.
-// The returned function can be passed to NewLoader, LoadAndWatch, or
-// MustLoadAndWatch when indented output is needed.
+//
+// An empty indent puts every element on its own line without indentation;
+// use SaveJSON for compact JSON. The returned function can be passed as the
+// save argument to NewLoader, LoadAndWatch, or MustLoadAndWatch.
 func SaveJSONIndent[T any](indent string) func(file fs.File, config T) error {
 	return func(file fs.File, config T) error {
 		return file.WriteJSONIndent(context.Background(), config, indent)

@@ -6,13 +6,14 @@
 // module does not depend on github.com/caarlos0/env/v7. Import this package only
 // when you need environment-variable overrides.
 //
-// The loaders returned here satisfy the load function signature expected by
-// hotconfig.LoadAndWatch / MustLoadAndWatch:
+// LoadEnvJSON and LoadEnvXML satisfy the load function signature expected by
+// hotconfig.NewLoader, hotconfig.LoadAndWatch, and hotconfig.MustLoadAndWatch:
 //
 //	loader := hotconfig.MustLoadAndWatch(
 //	    "config.json",
 //	    loadenv.LoadEnvJSON[*Config],
-//	    nil, nil, nil, nil,
+//	    nil, // keep save nil so environment overrides are not written to disk
+//	    nil, nil, nil,
 //	)
 package loadenv
 
@@ -31,15 +32,19 @@ import (
 // Struct Tag Format:
 //   - env:"VAR_NAME" - Simple environment variable mapping
 //   - env:"VAR_NAME,required" - Required variable (error if not set)
-//   - env:"VAR_NAME" envDefault:"value" - Default value if not set
-//   - env:"VAR_NAME,expand" - Expand ${OTHER_VAR} references
+//   - env:"VAR_NAME,notEmpty" - Error if variable is unset or empty
+//   - env:"VAR_NAME,unset" - Unset the variable after reading (avoid on hot-reloaded loaders; subsequent reloads will not see the variable)
+//   - env:"VAR_NAME,file" - Read the value from the file path in VAR_NAME (referenced files are not watched by hotconfig)
+//   - env:"VAR_NAME" envDefault:"value" - Default value if unset or empty
+//   - env:"VAR_NAME" envExpand:"true" - Expand ${OTHER_VAR} / $OTHER_VAR references
+//   - env:"VAR_NAME" envSeparator:"," - Custom separator for slices and maps (default ",")
 //
 // Supported Types:
 //   - All basic types: string, bool, int, int8, int16, int32, int64, uint, uint8, etc.
 //   - float32, float64
 //   - time.Duration (parsed from strings like "1h30m")
 //   - url.URL (parsed from URL strings)
-//   - Slices and arrays (comma-separated values)
+//   - Slices (comma-separated by default; customize with envSeparator)
 //   - Maps (format: key1:value1,key2:value2)
 //   - Custom types implementing encoding.TextUnmarshaler
 //
@@ -58,7 +63,7 @@ import (
 //	    APIKey string `env:"API_KEY,required"`
 //
 //	    // Variable expansion
-//	    LogPath string `env:"LOG_PATH,expand" envDefault:"${HOME}/logs"`
+//	    LogPath string `env:"LOG_PATH" envDefault:"${HOME}/logs" envExpand:"true"`
 //
 //	    // Comma-separated list
 //	    Hosts []string `env:"ALLOWED_HOSTS" envSeparator:","`
