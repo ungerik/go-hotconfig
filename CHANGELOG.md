@@ -8,6 +8,37 @@ and this project adheres to [Go module versioning](https://go.dev/doc/modules/ve
 
 ## [Unreleased]
 
+## [v1.1.1] - 2026-12-11
+
+### Changed
+
+- Reorganized the README for readability with a complete Table of Contents,
+  Go 1.26+ and `loadenv` installation instructions, an error-handling behavior
+  matrix, a full API reference (including `SplitLines`, `LineFormat`, and all
+  `Save*` functions), and concise atomic write-back documentation.
+- Updated Go doc comments across the `hotconfig` and `loadenv` packages for
+  clarity and consistency, including `SplitLines` empty-line behavior,
+  `Loader.Loaded` after `Set`/`Mutate`, `Loader.File` absolute path resolution,
+  and mutex-holding behavior for `onLoad` and `onError`.
+
+### Fixed
+
+- Corrected invalid `caarlos0/env/v7` struct tag examples in the README and
+  `loadenv` documentation (`envExpand:"true"` instead of `,expand`, removed
+  unsupported `env:"HOST,HOSTNAME"` and fixed-size array claims), and noted
+  caveats for `,unset` and `,file` with hot-reloaded loaders.
+- Fixed the custom loader example in the README to pass `context.Background()`
+  to `file.ReadAll`, replaced `log.Fatalf` in `onLoad` with validation inside a
+  custom `load` function so invalid hot reloads do not crash a running process,
+  and cloned the map before mutating in the `Mutate(false, ...)` example.
+- Corrected the `Loader.Load` doc comment so it no longer contradicts itself on
+  returning non-nil errors when `onError` is set, and updated `NewLoader`,
+  `LoadAndWatch`, `MustLoadAndWatch`, and `flock_other.go` comments to cover
+  both `Set` and `Mutate`.
+- Fixed the `emailBlackist` typo, `%v` map formatting verb, and misleading
+  `onError`/`save` comments in `example/main.go`.
+- Added missing version comparison links in `CHANGELOG.md`.
+
 ## [v1.1.0] - 2026-12-07
 
 The first release under the new name and import path, and the first stable
@@ -198,4 +229,10 @@ First tagged release. Changes below are relative to the last untagged commit on 
   `pkg/xattr` (indirect).
 - Expanded README with atomic-mutation, write-back, and `Save*` documentation.
 
+[Unreleased]: https://github.com/ungerik/go-hotconfig/compare/v1.1.1...HEAD
+[v1.1.1]: https://github.com/ungerik/go-hotconfig/compare/v1.1.0...v1.1.1
+[v1.1.0]: https://github.com/ungerik/go-hotconfig/compare/v1.1.0-rc.2...v1.1.0
+[v1.1.0-rc.2]: https://github.com/ungerik/go-dynconfig/compare/v1.1.0-rc.1...v1.1.0-rc.2
+[v1.1.0-rc.1]: https://github.com/ungerik/go-dynconfig/compare/v1.1.0-beta.1...v1.1.0-rc.1
+[v1.1.0-beta.1]: https://github.com/ungerik/go-dynconfig/compare/v1.0.0...v1.1.0-beta.1
 [v1.0.0]: https://github.com/ungerik/go-dynconfig/releases/tag/v1.0.0
